@@ -1,0 +1,16 @@
+<fluxo-dialog [inject]="dialog">
+
+  <div body>
+    <fluxo-table style="margin-top: 3em;" [inject]="securityTable"></fluxo-table>
+  </div>
+
+
+  <div footer>
+    <div class="ui-dialog-buttonpane ui-widget-content ui-helper-clearfix text-right footer-line">
+      <button type="button" pButton (click)="closeDialog()" class="ui-button" i18n-label="@@guardarBtn"
+        icon="fa fa-check" label="Confirmar">
+      </button>
+    </div>
+  </div>
+
+</fluxo-dialog>

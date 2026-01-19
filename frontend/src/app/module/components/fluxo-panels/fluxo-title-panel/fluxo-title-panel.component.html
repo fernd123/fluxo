@@ -1,0 +1,19 @@
+<div class="panel-heading d-flex justify-content-between">
+
+    <div class="panel-heading d-flex justify-content-center text-center h-75" style="margin-top: 0.2rem;">
+        <div  class="mb-0 pointer w-90 fluxo-title-panel" [innerHTML]="panel.title | sanitizeHtml">
+        </div>
+    </div>
+
+    <div *ngIf="display.editMode" id="edit" style="text-align: right; max-height: 2rem; ">
+        <i class="fa fa-ellipsis-v btn" (click)="contextMenu.showContextMenu($event)"></i>
+    </div>
+
+</div>
+
+
+
+
+<fluxo-context-menu [inject]="contextMenu"></fluxo-context-menu>
+<app-title-dialog *ngIf="editTittleController" [controller]="editTittleController"> </app-title-dialog>
+<global-indicator-dialog *ngIf="globalIndicatorController" [controller]="globalIndicatorController"></global-indicator-dialog>

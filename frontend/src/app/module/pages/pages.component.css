@@ -1,0 +1,25 @@
+.fluxo-page-class {
+  /* background-color: #f1f0f0 ; */
+  min-height: 100vh;
+  /*background: url("https://images.ecestaticos.com/V0J-S-d7ndkBj0nhfPNq1Sa8vWE=/15x248:2715x1751/1600x900/filters:fill(white):format(JPG)/f.elconfidencial.com/original/762/6b1/07f/7626b107f1b673bca0cbf5a744658378.jpg");
+  background-repeat: no-repeat;
+  background-size: cover;
+  background-position-x: center;
+  background-position-y: center;*/
+}
+
+#main-wrapper {
+  margin-top: 5rem;
+}
+
+#sidebar-container {
+  width: 19rem;
+}
+
+#content-wrapper {
+  flex-grow: 1;
+  overflow-y: auto;
+  width: 200vh !important;
+
+  padding-left: 17rem; /* Para compensar el ancho del sidebar */
+}

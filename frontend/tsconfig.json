@@ -1,0 +1,33 @@
+{
+  "compileOnSave": false,
+  "compilerOptions": {
+    "allowSyntheticDefaultImports": true,
+    "baseUrl": "./src",
+    "paths": {
+      "@fluxo/components/*": ["app/module/components/*"],
+      "@fluxo/services/*": ["app/services/*"],
+      "@fluxo/models/*": ["app/shared/models/*"],
+      "@fluxo/pipes/*": ["app/shared/pipes/*"],
+      "@fluxo/shared/*": ["app/shared/*"],
+      "@fluxo/configs/*": ["app/config/*"]
+    },
+    "outDir": "./dist/out-tsc",
+    "sourceMap": true,
+    "declaration": false,
+    "module": "es2020",
+    "moduleResolution": "node",
+    "emitDecoratorMetadata": true,
+    "experimentalDecorators": true,
+    "importHelpers": true,
+    "target": "es2015",
+    "typeRoots": [
+      "node_modules/@types",
+      "src/types"
+    ],
+    "types": [],
+    "lib": [
+      "es2018",
+      "dom"
+    ]
+  }
+}

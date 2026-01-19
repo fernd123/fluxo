@@ -1,0 +1,69 @@
+
+
+body .preview-chart-box {
+    height: 600px;
+}
+
+@media (max-width: 1500px) {
+    body .preview-chart-box {
+        height: 400px;
+    }
+}
+
+
+
+
+@-webkit-keyframes yellow-fade {
+    from {
+      background: #d3d2d2;
+      color:white;
+    }
+    to {
+      background:#ffffff;
+      color:#67757c;
+    }
+  }
+  @-moz-keyframes yellow-fade {
+    from {
+        background:#d3d2d2;
+        color:white;
+      }
+      to {
+        background:#ffffff;
+        color:#67757c;
+      }
+  }
+  @keyframes yellow-fade {
+    from {
+        background:#d3d2d2;
+        color:white;
+      }
+      to {
+        background:#ffffff;
+        color:#67757c;
+      }
+  }
+
+  .edit-blink {
+    -webkit-animation: yellow-fade 2s 1 ease-in-out 0s;
+    -moz-animation: yellow-fade 2s 1 ease-in-out 0s;
+    -o-animation: yellow-fade 2s 1 ease-in-out 0s;
+    animation: yellow-fade 2s 1 ease-in-out 0s;
+    border-radius: 10%;
+    margin: 0.1em;
+    border:0;
+  }
+
+  #edit:hover{
+    background: #eeeeee77;
+    border-radius: 10%;
+    transition: .3s;
+  }
+
+.fluxo-col-class-numeric{
+  font-weight: bold;
+}
+
+.fluxo-col-class-text{
+  font-style: italic;
+}

@@ -1,0 +1,487 @@
+import { QueryBuilderService } from './../query-builder.service';
+import * as _ from 'lodash';
+import { filter, values } from 'lodash';
+
+
+
+export class MySqlBuilderService extends QueryBuilderService {
+  parseSchema(tables: string[], schema: string) {
+    return tables;
+  }
+
+  public normalQuery(columns: string[], origin: string, dest: any[], joinTree: any[], grouping: any[], tables: Array<any>, limit: number): any {
+
+    let o = tables.filter(table => table.name === origin).map(table => { return table.query ? table.query : table.name })[0];
+    let myQuery = `SELECT ${columns.join(', ')} \nFROM ${o}`;
+
+    //to WHERE CLAUSE
+    const filters = this.queryTODO.filters.filter(f => {
+
+      const column = this.findColumn(f.filter_table, f.filter_column);
+      return column.computed_column != 'computed_numeric';
+
+    });
+
+    //TO HAVING CLAUSE 
+    const havingFilters = this.queryTODO.filters.filter(f => {
+
+      const column = this.findColumn(f.filter_table, f.filter_column);
+      return column.computed_column == "computed_numeric";
+
+    });
+
+    // JOINS
+    const joinString = this.getJoins(joinTree, dest, tables);
+
+    joinString.forEach(x => {
+      myQuery = myQuery + '\n' + x;
+    });
+
+    // WHERE
+    myQuery += this.getFilters(filters, 'where');
+
+
+
+    // GroupBy
+    if (grouping.length > 0) {
+      myQuery += '\ngroup by ' + grouping.join(', ');
+    }
+
+    //HAVING 
+    myQuery += this.getHavingFilters(havingFilters, 'having');
+
+    // OrderBy
+    const orderColumns = this.queryTODO.fields.map(col => {
+      let out;
+
+      if (col.ordenation_type !== 'No' && col.ordenation_type !== undefined) {
+        out = `\`${col.display_name}\` ${col.ordenation_type}`
+      } else {
+        out = false;
+      }
+
+      return out;
+    }).filter(e => e !== false);
+
+    const order_columns_string = orderColumns.join(',');
+    if (order_columns_string.length > 0) {
+      myQuery = `${myQuery}\norder by ${order_columns_string}`;
+    }
+
+    if (limit) myQuery += `\nlimit ${limit}`;
+
+    return myQuery;
+  };
+
+  public getFilters(filters, type: string): any {
+    if (this.permissions.length > 0) {
+      this.permissions.forEach(permission => { filters.push(permission); });
+    }
+    if (filters.length) {
+
+      let equalfilters = this.getEqualFilters(filters);
+      filters = filters.filter(f => !equalfilters.toRemove.includes(f.filter_id));
+      let filtersString = `\n${type} 1 = 1 `;
+
+      filters.forEach(f => {
+
+        const column = this.findColumn(f.filter_table, f.filter_column);
+        const colname = type == 'where' ? `\`${f.filter_table}\`.\`${f.filter_column}\`` : `CAST( ${column.SQLexpression} as decimal(32,${column.minimumFractionDigits}))`;
+
+        if (f.filter_type === 'not_null') {
+          filtersString += '\nand ' + this.filterToString(f, type);
+        } else {
+          /* Control de nulos... se genera la consutla de forma diferente */
+          let nullValueIndex = f.filter_elements[0].value1.indexOf(null);
+          if (nullValueIndex != - 1) {
+            if (f.filter_elements[0].value1.length === 1) {
+              /* puedo haber escogido un nulo en la igualdad */
+              if (f.filter_type == '=') {
+                filtersString += `\nand ${colname}  is null `;
+              } else {
+                filtersString += `\nand ${colname}  is not null `;
+              }
+            } else {
+              if (f.filter_type == '=') {
+                filtersString += `\nand (${this.filterToString(f, type)} or ${colname}  is null) `;
+              } else {
+                filtersString += `\nand (${this.filterToString(f, type)} or ${colname}  is not null) `;
+              }
+            }
+          } else {
+            filtersString += '\nand ' + this.filterToString(f, type);
+          }
+        }
+      });
+
+      /**Allow filter ranges */
+      filtersString = this.mergeFilterStrings(filtersString, equalfilters, type);
+      return filtersString;
+    } else {
+      return '';
+    }
+  }
+
+
+  public getHavingFilters(filters, type: string): any {
+
+    if (filters.length) {
+
+      let filtersString = `\n${type} 1 = 1 `;
+
+      filters.forEach(f => {
+
+        const column = this.findColumn(f.filter_table, f.filter_column);
+        const colname = type == 'where' ? `\`${f.filter_table}\`.\`${f.filter_column}\`` : `CAST( ${column.SQLexpression} as decimal(32,${column.minimumFractionDigits}))`;
+
+        if (f.filter_type === 'not_null') {
+          filtersString += '\nand ' + this.filterToString(f, type);
+        } else {
+          /* Control de nulos... se genera la consutla de forma diferente */
+          let nullValueIndex = f.filter_elements[0].value1.indexOf(null);
+          if (nullValueIndex != - 1) {
+            if (f.filter_elements[0].value1.length === 1) {
+              /* puedo haber escogido un nulo en la igualdad */
+              if (f.filter_type == '=') {
+                filtersString += `\nand ${colname}  is null `;
+              } else {
+                filtersString += `\nand ${colname}  is not null `;
+              }
+            } else {
+              if (f.filter_type == '=') {
+                filtersString += `\nand (${this.filterToString(f, type)} or ${colname}  is null) `;
+              } else {
+                filtersString += `\nand (${this.filterToString(f, type)} or ${colname}  is not null) `;
+              }
+            }
+          } else {
+            filtersString += '\nand ' + this.filterToString(f, type);
+          }
+        }
+      });
+      return filtersString;
+    } else {
+      return '';
+    }
+  }
+
+
+  public getJoins(joinTree: any[], dest: any[], tables: Array<any>): any {
+
+    let joins = [];
+    let joined = [];
+    let joinString = [];
+
+    for (let i = 0; i < dest.length; i++) {
+      let elem = joinTree.find(n => n.name === dest[i]);
+      let tmp = [];
+      elem.path.forEach(parent => {
+        tmp.push(parent);
+      });
+      tmp.push(elem.name);
+      joins.push(tmp);
+    }
+
+    joins.forEach(e => {
+      for (let i = 0; i < e.length - 1; i++) {
+
+        let j = i + 1;
+        if (!joined.includes(e[j])) {
+
+          let joinColumns = this.findJoinColumns(e[j], e[i]);
+          let t = tables.filter(table => table.name === e[j]).map(table => { return table.query ? table.query : `\`${table.name}\`` })[0];
+
+          //Version compatibility string//array
+          if (typeof joinColumns[0] === 'string') {
+
+            joinString.push(`inner join ${t} on \`${e[j]}\`.\`${joinColumns[1]}\` = \`${e[i]}\`.\`${joinColumns[0]}\``);
+
+          } else {
+
+            let join = `inner join ${t} on`;
+
+            joinColumns[0].forEach((_, x) => {
+
+              join += ` \`${e[j]}\`.\`${joinColumns[1][x]}\` = \`${e[i]}\`.\`${joinColumns[0][x]}\` and`;
+
+            });
+
+            join = join.slice(0, join.length - 'and'.length);
+            joinString.push(join);
+
+          }
+
+          joined.push(e[j]);
+
+        }
+      }
+    });
+
+    return joinString;
+
+  }
+
+  public getSeparedColumns(origin: string, dest: string[]): any {
+
+
+    const columns = [];
+    const grouping = [];
+
+    this.queryTODO.fields.forEach(el => {
+      el.order !== 0 && el.table_id !== origin && !dest.includes(el.table_id) ? dest.push(el.table_id) : false;
+
+      if (!el.hasOwnProperty('minimumFractionDigits')) {
+        el.minimumFractionDigits = 0;
+      }
+
+      // chapuza de JJ para integrar expresiones. Esto hay que hacerlo mejor.
+      if (el.computed_column === 'computed_numeric') {
+        columns.push(` cast( ${el.SQLexpression}  as decimal(32,${el.minimumFractionDigits}) ) as "${el.display_name}"`);
+      } else {
+        if (el.aggregation_type !== 'none') {
+          if (el.aggregation_type === 'count_distinct') {
+            columns.push(`cast( count( distinct \`${el.table_id}\`.\`${el.column_name}\`) as decimal(32,${el.minimumFractionDigits}) ) as \`${el.display_name}\``);
+          } else {
+            columns.push(`cast(${el.aggregation_type}(\`${el.table_id}\`.\`${el.column_name}\`) as decimal(32,${el.minimumFractionDigits}) ) as \`${el.display_name}\``);
+          }
+        } else {
+          if (el.column_type === 'numeric') {
+            columns.push(`cast(\`${el.table_id}\`.\`${el.column_name}\` as decimal(32,${el.minimumFractionDigits})) as \`${el.display_name}\``);
+          } else if (el.column_type === 'date') {
+            if (el.format) {
+              if (_.isEqual(el.format, 'year')) {
+
+                columns.push(`DATE_FORMAT(\`${el.table_id}\`.\`${el.column_name}\`, '%Y') as \`${el.display_name}\``);
+
+              } else if (_.isEqual(el.format, 'month')) {
+
+                columns.push(`DATE_FORMAT(\`${el.table_id}\`.\`${el.column_name}\`, '%Y-%m') as \`${el.display_name}\``);
+
+              } else if (_.isEqual(el.format, 'week')) {
+
+                columns.push(`DATE_FORMAT(\`${el.table_id}\`.\`${el.column_name}\`, '%x-%v') as \`${el.display_name}\``);
+
+              } else if (_.isEqual(el.format, 'day')) {
+
+                columns.push(`DATE_FORMAT(\`${el.table_id}\`.\`${el.column_name}\`, '%Y-%m-%d') as \`${el.display_name}\``);
+
+              } else if (_.isEqual(el.format, 'week_day')) {
+
+                columns.push(`WEEKDAY(\`${el.table_id}\`.\`${el.column_name}\`) + 1 as \`${el.display_name}\``);
+
+              }else if (_.isEqual(el.format, 'timestamp')) {
+
+                columns.push(`DATE_FORMAT(\`${el.table_id}\`.\`${el.column_name}\`, '%Y-%m-%d %H:%i:%s') as \`${el.display_name}\``);
+
+              }  else {
+
+                columns.push(`DATE_FORMAT(\`${el.table_id}\`.\`${el.column_name}\`, '%Y-%m-%d') as \`${el.display_name}\``);
+              }
+            } else {
+              columns.push(`DATE_FORMAT(\`${el.table_id}\`.\`${el.column_name}\`, '%Y-%m-%d') as \`${el.display_name}\``);
+            }
+          } else {
+            columns.push(`\`${el.table_id}\`.\`${el.column_name}\` as \`${el.display_name}\``);
+          }
+
+          // GROUP BY
+          if (el.format) {
+            if (_.isEqual(el.format, 'year')) {
+
+              grouping.push(`DATE_FORMAT(\`${el.table_id}\`.\`${el.column_name}\`, '%Y')`);
+
+            } else if (_.isEqual(el.format, 'month')) {
+
+              grouping.push(`DATE_FORMAT(\`${el.table_id}\`.\`${el.column_name}\`, '%Y-%m')`);
+
+            } else if (_.isEqual(el.format, 'week')) {
+
+              grouping.push(`DATE_FORMAT(\`${el.table_id}\`.\`${el.column_name}\`, '%x-%v')`);
+
+            } else if (_.isEqual(el.format, 'week_day')) {
+
+              grouping.push(`WEEKDAY(\`${el.table_id}\`.\`${el.column_name}\`) + 1`);
+
+            } else if (_.isEqual(el.format, 'day')) {
+
+              grouping.push(`DATE_FORMAT(\`${el.table_id}\`.\`${el.column_name}\`, '%Y-%m-%d')`);
+
+            }else if (_.isEqual(el.format, 'timestamp')) {
+
+              grouping.push(`DATE_FORMAT(\`${el.table_id}\`.\`${el.column_name}\`, '%Y-%m-%d %H:%i:%s')`);
+
+            } else {
+
+              grouping.push(`\`${el.table_id}\`.\`${el.column_name}\``);
+            }
+          } else {
+
+            grouping.push(`\`${el.table_id}\`.\`${el.column_name}\``);
+
+          }
+        }
+      }
+    });
+    return [columns, grouping];
+
+  }
+
+  /**
+   * 
+   * @param filterObject 
+   * @param type 
+   * @returns filter to string. If type === having we are in a computed_column case, and colname = sql.expression wich defines column. 
+   */
+  public filterToString(filterObject: any, type: string): any {
+
+    const column = this.findColumn(filterObject.filter_table, filterObject.filter_column);
+    if (!column.hasOwnProperty('minimumFractionDigits')) {
+      column.minimumFractionDigits = 0;
+    }
+    const colname = type == 'where' ? `\`${filterObject.filter_table}\`.\`${filterObject.filter_column}\`` : `CAST( ${column.SQLexpression}  as DECIMAL(32,${column.minimumFractionDigits}))`;
+    let colType = column.column_type;
+
+    switch (this.setFilterType(filterObject.filter_type)) {
+      case 0:
+        if (filterObject.filter_type === '!=') { filterObject.filter_type = '<>' }
+        if (filterObject.filter_type === 'like') {
+          return `${colname}  ${filterObject.filter_type} '%${filterObject.filter_elements[0].value1}%' `;
+        }
+        if (filterObject.filter_type === 'not_like') { 
+          filterObject.filter_type = 'not like'
+          return `${colname}  ${filterObject.filter_type} '%${filterObject.filter_elements[0].value1}%' `;
+        }   
+        return `${colname}  ${filterObject.filter_type} ${this.processFilter(filterObject.filter_elements[0].value1, colType)} `;
+      case 1:
+        if (filterObject.filter_type === 'not_in') { filterObject.filter_type = 'not in' }
+        return `${colname}  ${filterObject.filter_type} (${this.processFilter(filterObject.filter_elements[0].value1, colType)}) `;
+      case 2:
+        return `${colname}  ${filterObject.filter_type} 
+                    ${this.processFilter(filterObject.filter_elements[0].value1, colType)} and ${this.processFilter(filterObject.filter_elements[1].value2, colType)}`;
+      case 3:
+        return `${colname} is not null`;
+    }
+  }
+
+  public processFilter(filter: any, columnType: string) {
+    filter = filter.map(elem => {
+      if (elem === null || elem === undefined) return 'ihatenulos';
+      else return elem;
+    });
+
+    if (!Array.isArray(filter)) {
+      switch (columnType) {
+        case 'text': return `'${filter}'`;
+        //case 'text': return `'${filter}'`;
+        case 'numeric': return filter;
+        case 'date': return `STR_TO_DATE('${filter}','%Y-%m-%d')`
+      }
+    } else {
+      let str = '';
+      filter.forEach(value => {
+        const tail = columnType === 'date'
+          ? `STR_TO_DATE('${value}','%Y-%m-%d')`
+          : columnType === 'numeric' ? value : `'${value.replace(/'/g, "''")}'`;
+        str = str + tail + ','
+      });
+      return str.substring(0, str.length - 1);
+    }
+
+  }
+  buildPermissionJoin(origin: string, joinStrings: string[], permissions: any[]) {
+
+    let joinString = `( SELECT ${origin}.* from ${origin} `;
+    joinString += joinStrings.join(' ') + ' where ';
+    permissions.forEach(permission => {
+      joinString += ` ${this.filterToString(permission, 'where')} and `
+    });
+    return `${joinString.slice(0, joinString.lastIndexOf(' and '))} )`;
+  }
+
+  sqlQuery(query: string, filters: any[], filterMarks: string[]): string {
+
+    //Get cols present in filters
+    const colsInFilters = [];
+
+    filters.forEach((filter, i) => {
+      let col = filter.type === 'in' ?
+        filter.string.slice(filter.string.indexOf('.') + 1, filter.string.indexOf(' in ')).replace(/`/g, '') :
+        filter.string.slice(filter.string.indexOf('.') + 1, filter.string.indexOf('between')).replace(/`/g, '');
+      colsInFilters.push({ col: col, index: i });
+    });
+
+    filterMarks.forEach((mark, i) => {
+
+      let subs = mark.split('').slice(filterMarks[0].indexOf('{') + 1, mark.indexOf('}') - mark.indexOf('$')).join('');
+      let col = subs.slice(subs.indexOf('.') + 1);
+      let arr = [];
+
+      if (!colsInFilters.map(f => f.col.toUpperCase().trim()).includes(col.toUpperCase().trim())) {
+
+        arr.push(`${subs} like '%'`);
+
+      } else {
+        const index = colsInFilters.filter(f => f.col.toUpperCase().trim() === col.toUpperCase().trim()).map(f => f.index)[0];
+        arr = filters[index].string.split(' ');
+        arr[0] = subs;
+      }
+      query = query.replace(mark, arr.join(' '));
+    });
+
+    return query;
+  }
+
+  
+  public createTable(queryData: any) {
+    let create = `CREATE TABLE ${queryData.tableName} ( `;
+    queryData.columns.forEach(col => {
+        create += ` \`${this.abc_123(col.field)}\` ${this.getMysqlColType(col.type)}, `;
+    });
+    create = create.slice(0, -2);
+    create += ' );'
+    return create;
+}
+
+public abc_123(str: string): string {
+    return str.replace(/[^\w\s]/gi, '').replace(/ /gi, '_');
+}
+
+public generateInserts(queryData: any) {
+    let insert = `INSERT INTO ${queryData.tableName} VALUES\n`;
+    queryData.data.forEach((register) => {
+        let row = '('
+        Object.values(register).forEach((value: any, i) => {
+            const type = queryData.columns[i].type;
+            if (type === 'text') {
+                row += `'${value.replace(/'/g, "''")}',`;
+            } else if (type === 'timestamp') {
+                let date = value ? `STR_TO_DATE('${value}', '${this.getMysqlDateFormat( queryData.columns[i].format)}'),` : `${null},`
+                row += `${date}`;
+            } else {
+                value = queryData.columns[i].separator === ',' ? parseFloat(value.replace(".", "").replace(",", "."))
+                    : parseFloat(value.replace(",", ""));
+                value = value ? value : null;
+                row += `${value},`;
+            }
+        });
+        row = row.slice(0, -1);
+        row += ')';
+        insert += `${row},`
+    });
+    insert = insert.slice(0, -1);
+    return insert;
+  }
+
+  public getMysqlDateFormat(format:string){
+    
+  const f = format.replace('YYYY', '%Y').replace('MM', '%m').replace('DD', '%d').replace('HH','%H').replace('MI','%i').replace('SS','%s');
+  return f; 
+  }
+
+  public getMysqlColType(type:string){
+    const t = type.replace('numeric','decimal(10,4)');
+    return t;
+  }
+
+
+}

@@ -1,0 +1,69 @@
+<!--<div class="p-grid">
+    <div class="p-col-12">
+        <div class="float-right">
+            <button type="button" pButton icon="fas fa-file-pdf" iconPos="left" i18n-label="@@crearGrupoLabel"
+                label="Crear grupo" (click)="crateNewGroup()" style="float:left">
+            </button>
+        </div>
+    </div>
+    <p-card >
+    <fluxo-table [inject]="table"></fluxo-table>
+    </p-card>
+</div>-->
+
+<div class="p-grid animated zoomIn">
+    <div class="p-col-12">
+        <div class="card">
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-3">
+                        <h2 i18n="@@tituloPerfilUsuario" class="card-title">Listado de Roles</h2>
+                    </div>
+                    <!-- Search -->
+                    <div class="col" style="margin-right: 3rem;">
+                        <div class="text-right">
+                            <i class="fa fa-search" style="margin:4px 4px 0 0"></i>
+                            <input type="text" pInputText size="50" placeholder="Buscar rol" (input)="searchRole($event.target.value)">
+                        </div>
+                    </div>
+                    <!-- New user -->
+                    <div class="col-1">
+                        <div class="float-right">
+                            <button type="button" pButton icon="fas fa-file-pdf" iconPos="left" i18n-label="@@crearGrupoLabel"
+                            label="Crear Rol" style="float:left" (click)="crateNewGroup()"> </button>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="row">
+                    <div class="col-md-3" *ngFor="let group of groups">
+                        <div class="card mt-3" style="height: 17rem; cursor: pointer;">
+                            <div class="card-body">
+                                <span *ngIf="!isObserver" (click)="deleteGroup(group)" class="pointer" style="float: right;">
+                                    <i *ngIf="group.name != 'ADMIN' && group.name != 'RO'" class="fa fa-trash" style="font-size: 16px"></i>
+                                </span>
+                                <div (click)="clickRoleCard(group)" style="min-height: 100%">                        
+                                    <div class="text-center">
+                                        <div id="profileImage">{{ group.initials }}</div><br>
+                                        <h3>
+                                            {{ group.name }}
+                                        </h3>
+                                    </div>
+                                    <div class="text-center">
+                                        <h6 *ngIf="group.name != 'ADMIN' && group.name != 'RO'">
+                                            {{ group.users?.length }} usuarios poseen este rol
+                                        </h6>
+                                        <i *ngIf="group.name == 'ADMIN'">Este rol pertenece al sistema y no se puede borrar. El usuario con rol ADMIN podrá acceder a todas las áreas de la aplicación, ver todos los informes y gestionar todos los datos</i>
+                                        <i *ngIf="group.name == 'RO'">Este rol pertenece al sistema y no se puede borrar. Es un rol de solo lectura</i>
+                                    </div>
+                                </div>     
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<app-group-detail *ngIf="fitxa" [controller]="fitxa"></app-group-detail>

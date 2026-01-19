@@ -1,0 +1,90 @@
+<fluxo-dialog [inject]="dialog">
+    <div body>
+        <form [formGroup]="form">
+
+            <div class="form-group">
+                <div class="row">
+                    <div class="col-2">
+                        <label i18n="@@inputNombre">Nombre y apellidos</label>
+                    </div>
+                    <div class="col-10">
+                        <input pInputText formControlName="firstname" class="form-control w-100" type="text" i18n-placeholder="@@inputNombre"
+                        placeholder="Nombre y apellidos" [ngClass]="{ 'is-invalid': submitted && f.firstname.errors }" />
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <div class="row">
+                    <div class="col-2">
+                        <label i18n="@@inputNombre">Usuario</label>
+                    </div>
+                    <div class="col-10">
+                        <input pInputText formControlName="name" class="form-control w-100" type="text" i18n-placeholder="@@inputNombre"
+                        placeholder="Nombre" [ngClass]="{ 'is-invalid': submitted && f.name.errors }" />
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <div class="row">
+                    <div class="col-2">
+                        <label i18n="@@inputEmail">Correo</label>
+                    </div>
+                    <div class="col-10">
+                        <input pInputText formControlName="email" class="form-control w-100" type="email" i18n-placeholder="@@inputEmail"
+                        placeholder="Correo" autocomplete="username" [ngClass]="{ 'is-invalid': submitted && f.email.errors }" />
+                    </div>
+                </div>
+            </div>
+
+
+            <div class="form-group">
+                <div class="row">
+                    <div class="col-2">
+                        <label i18n="@@inputPassword">Contraseña</label>
+                    </div>
+                    <div class="col-10">
+                        <input pInputText formControlName="password" class="form-control w-100" type="password"
+                        i18n-placeholder="@@inputPassword" placeholder="Contraseña" autocomplete="new-password"
+                        required />
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <div class="row">
+                    <div class="col-2">
+                        <label i18n="@@inputSeguridad">Repetir Contraseña</label>
+                    </div>
+                    <div class="col-10">
+                        <input pInputText formControlName="rpassword" class="form-control w-100" type="password"
+                        i18n-placeholder="@@inputRepitePassword" i18n-placeholder="@@newPassPlaceholderUsers"
+                        placeholder="Repite la contraseña" autocomplete="new-password" required />
+                    </div>
+                </div>
+            </div>
+                
+                <div *ngIf="controller.params.id" class="p-col-12 p-lg-6">
+                </div>
+                <div class="row">
+                    <div class="col-2">
+                        <label i18n="@@inputGrupo">Roles</label>
+                    </div>
+                    <div class="col-10">
+                        <p-selectButton [options]="roles" formControlName="role" optionLabel="name" multiple="multiple">
+                        </p-selectButton>
+                    </div>
+                </div>
+        </form>
+    </div>
+    <div footer>
+        <div class="ui-dialog-buttonpane ui-widget-content ui-helper-clearfix text-right footer-line footer-line">
+            <button type="button" pButton (click)="saveUser()" class="p-button-raised"
+                i18n-label="@@guardarBtn" [label]="btnLabel"></button>
+            <button type="button" pButton (click)="closeDialog()" class="p-button-raised p-button-danger"
+                i18n-label="@@cerrarBtn" label="Cerrar"></button>
+        </div>
+    </div>
+
+</fluxo-dialog>

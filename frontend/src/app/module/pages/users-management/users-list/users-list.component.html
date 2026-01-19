@@ -1,0 +1,65 @@
+<!--<div class="p-grid">
+    <div class="p-col-12">
+        <div class="float-right">
+            <button type="button" pButton icon="fas fa-file-pdf" iconPos="left" i18n-label="@@nuevoUsuarioBtn"
+                label="Crear usuario" style="float:left" (click)="crateNewUser()"> </button>
+        </div>
+    </div>
+    <p-card >
+        <fluxo-table [inject]="table"></fluxo-table>
+    </p-card>
+</div>-->
+
+<div class="p-grid animated zoomIn"> <!--fadeIn pulse slideInDown zoomIn -->
+    <div class="p-col-12">
+        <div class="card">
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-3">
+                        <h2 i18n="@@tituloPerfilUsuario" class="card-title">Listado de usuarios</h2>
+                    </div>
+                    <!-- Search -->
+                    <div class="col" style="margin-right: 3rem;">
+                        <div class="text-right">
+                            <i class="fa fa-search" style="margin:4px 4px 0 0"></i>
+                            <input type="text" pInputText size="50" placeholder="Buscar usuario" (input)="searchUser($event.target.value)">
+                        </div>
+                    </div>
+                    <!-- New user -->
+                    <div class="col-1">
+                        <div class="float-right">
+                            <button type="button" pButton icon="fas fa-file-pdf" iconPos="left" i18n-label="@@nuevoUsuarioBtn"
+                            label="Crear usuario" style="float:left" (click)="crateNewUser()"> </button>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="row">
+                    <div class="col-md-3" *ngFor="let user of users">
+                        <div class="card mt-3" style="height: 17rem; cursor: pointer;">
+                            <div class="card-body">
+                                <span *ngIf="!isObserver" (click)="deleteUser(user)" class="pointer" style="float: right;">
+                                    <i class="fa fa-trash" style="font-size: 16px"></i>
+                                </span>
+                                <div (click)="clickUserCard(user)">
+                                    <div class="text-center">
+                                        <img *ngIf="!imageTemp" [src]="user.img | image" class="w-130" style="height: 100px;">
+                                        <img *ngIf="imageTemp" [src]="imageTemp" class="w-130" style="height: 100px;">
+                                    </div>                                    
+                                    <br>
+                                    <div class="text-center">
+                                        <h3>
+                                            {{ user.firstname }}
+                                        </h3>
+                                        <h6>{{ user.name }}</h6>
+                                    </div>
+                                </div>     
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<app-users-detail *ngIf="userFitxa" [controller]="userFitxa"></app-users-detail>

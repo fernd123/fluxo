@@ -1,0 +1,7 @@
+/* Components */
+@import url(./components/fluxo-blank-panel.css);
+@import url(./components/fluxo-chart.css);
+@import url(./components/fluxo-table.css);
+@import url(./components/navbar-style.css);
+@import url(./components/sidebar-style.css);
+@import url(./_fluxo-blank-panel.scss);

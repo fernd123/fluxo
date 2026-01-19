@@ -1,0 +1,68 @@
+<div class="p-grid animated zoomIn" style="height: 100%;">
+  <div class="p-col-12">
+      <div class="card">
+          <div class="card-body">
+            <h2 class="card-title">{{header}}</h2>
+
+            <form [formGroup]="form" (ngSubmit)="sendMailconfig()">
+
+              <div class="p-grid">
+      
+                <div class="form-group p-col-12 p-md-3">
+                  <label i18n="@@inputServidor">SERVIDOR *</label>
+                  <input type="text" class="form-control" formControlName="host" id="fluxo_mail_host" pInputText>
+                </div>
+      
+                <div class="form-group p-col-12 p-md-3">
+                  <label i18n="@@inputPort">PUERTO *</label>
+                  <input type="number" class="form-control" formControlName="port" id="fluxo_mail_port" pInputText>
+                </div>
+      
+                <div class="form-group p-col-12 p-md-3">
+                  <label i18n="@@inputUsuario">USUARIO *</label>
+                  <input type="text" class="form-control" formControlName="user" id="fluxo_mail_user" pInputText>
+                </div>
+      
+                <div class="form-group p-col-12 p-md-3">
+                  <label i18n="@@inputPassword">CONTRASEÑA *</label>
+                  <input type="password" class="form-control" formControlName="password" id="fluxo_ds_password" pInputText>
+                </div>
+      
+                <div class="form-group p-col-12 p-md-12" style="margin-left: 0.5em;">
+                  <h6 i18n="@@inputSecurity">TLS *</h6>
+                  <p-inputSwitch formControlName="secure"></p-inputSwitch>
+                </div>
+      
+                <div class="p-col-8 p-lg-10">
+                  <button type="button" pButton (click)="checkCredentials()" class="ui-button-success ml-2"
+                    i18n-label="@@checkCredentials" label="Comprobar credenciales" [disabled]="!form.valid"></button>
+                </div>
+      
+                <div class="p-col-4 p-lg-2">
+                  <button style="margin: auto;" type="submit" pButton class="ui-button-success ml-2" icon="fa fa-save" i18n-label="@@guardarBtn"
+                    label="Guardar" id="fluxo_MAIL_guardar" [disabled]="!form.valid"></button>
+                </div>
+      
+      
+              </div>
+      
+            </form>
+
+            <div class="row">
+              <div class="col-6">
+                <p-card [header]="alertsHeader" [style]="{marginTop:'1em'}">
+                  <fluxo-table [inject]="alertsTable"></fluxo-table>
+                </p-card>
+              </div>
+              
+              <div class="col-6">
+                <p-card [header]="dashboardsHeader" [style]="{marginTop:'1em'}">
+                  <fluxo-table [inject]="dashboardsTable"></fluxo-table>
+                </p-card>
+              </div>
+            </div>
+          
+          </div>
+      </div>
+  </div>
+</div>

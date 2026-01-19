@@ -1,0 +1,235 @@
+<div class="p-grid animated fadeIn">
+  <div class="row" style="width: 100%; margin-top: 1rem; margin-bottom: 1rem; margin-left: 0.05rem">
+    <div class="col" style="width: 100%;">
+      <span class="p-input-icon-left" style="width: 100%;">
+        <i class="pi pi-search"></i>
+        <input type="text" style="width: 100%;" pInputText placeholder="Buscar Cuadros de Mandos"
+          (input)="searchDashboard($event.target.value)" />
+      </span>
+    </div>
+  </div>
+
+  <div class="row" style="margin-top: 1rem; margin-left: 0.05rem;">
+    <div class="col">
+      <h4 *ngIf="showNoResults" style="color: tomato">No se han encontrado coincidencias</h4>
+    </div>
+  </div>
+  <!--<div *ngIf="!isObserver" class="p-col-12"  id="div_new_dashboard">
+        <fluxo-dashboard-panel class="pointer">
+
+            <div id="home_new_dashboard" class="d-flex justify-content-center" (click)="initDialog()">
+                <h3 i18n="@@tituloNuevoInforme">
+                    CREAR UN NUEVO CUADRO DE MANDOS
+                </h3>
+            </div>
+
+        </fluxo-dashboard-panel>
+    </div>  -->
+
+  <!-- TAGS -->
+  <div class="p-col-12" *ngIf="tags.length !== 2" style="margin-top: 2em">
+    <p-toolbar class="tag-container">
+      <span class="tag-label"> Tags: </span>
+      <!-- <button  pButton type="button" [label]="tag" class="custom-button" *ngFor="let tag of tags" (click)="filterDashboards(tag)"></button> -->
+      <span [className]="
+          selectedTag === tag.value || (tag.value === null && selectedTag === 0)
+            ? 'tag active'
+            : 'tag'
+        " *ngFor="let tag of tags" (click)="filterDashboards(tag)">{{ tag.label }}</span>
+    </p-toolbar>
+  </div>
+
+  <!-- FAVORITOS -->
+  <div class="p-col-12 p-lg-12" id="public-list">
+    <h4 i18n="@@tituloGrupoPublicos" class="visibility-segment">FAVORITOS</h4>
+
+    <div class="p-grid">
+      <div *ngFor="let dashboard of visibleDashboards.favorites; let i = index" class="p-col-12 p-md-6 p-lg-1 mb-2"
+        style="padding: 1rem !important">
+        <fluxo-dashboard-panel [configStyle]="setPanelStyle(dashboard)" class="pointer" (click)="goToDashboard(dashboard)">
+          <span *ngIf="!isObserver" (click)="setFavoriteDashboard($event, dashboard, 'favorites', i)" class="pointer">
+            <i [class]="getStarClass('favorites', i)" style="font-size: 16px; color: gold"></i>
+          </span>
+          <div class="d-flex justify-content-between align-items-end">
+            <h6 (click)="goToDashboard(dashboard)" class="pointer" [style]="setPanelStyle(dashboard)"
+              title="{{ dashboard.config.title }}">
+              {{ dashboard.config.title }}
+            </h6>
+          </div>
+        </fluxo-dashboard-panel>
+      </div>
+      <div *ngIf="visibleDashboards.favorites.length == 0" class="ml-3">Todavía hay Cuadros de Mando marcados como favoritos</div>
+    </div>
+  </div>
+
+  <!-- PUBLICS -->
+  <div class="p-col-12 p-lg-12" id="public-list">
+    <h4 i18n="@@tituloGrupoPublicos" class="visibility-segment">PÚBLICOS</h4>
+
+    <div class="p-grid">
+      <div *ngFor="let dashboard of visibleDashboards.shared; let i = index" class="p-col-12 p-md-6 p-lg-2 mb-2"
+        style="padding: 2px">
+        <fluxo-dashboard-panel [configStyle]="setPanelStyle(dashboard)" class="pointer" (click)="goToDashboard(dashboard)"> 
+          <span *ngIf="!isObserver" (click)="setFavoriteDashboard($event, dashboard, 'shared', i)" class="pointer">
+            <i [class]="getStarClass('shared', i)" style="font-size: 16px; color: gold"></i>
+          </span>
+          <div (click)="goToDashboard(dashboard)" class="pointer d-flex justify-content-between align-items-end">
+            <h3 (click)="goToDashboard(dashboard)" class="pointer" [style]="setPanelStyle(dashboard)"
+              title="{{ dashboard.config.title }}">
+              {{ dashboard.config.title }}
+            </h3>
+
+            <span *ngIf="!isObserver" (click)="deleteDashboard($event, dashboard)" class="pointer">
+              <i class="fa fa-trash" style="font-size: 16px"></i>
+            </span>
+          </div>
+        </fluxo-dashboard-panel>
+      </div>
+      <div *ngIf="visibleDashboards.shared.length == 0" class="ml-3">Todavía hay Cuadros de Mando compartidos</div>
+
+    </div>
+  </div>
+
+  <!-- PRIVATES -->
+  <div class="p-col-12 p-lg-12" id="private-list">
+    <h4 i18n="@@tituloGrupoPersonales" class="visibility-segment">PRIVADOS</h4>
+
+    <div class="p-grid">
+      <div *ngFor="let dashboard of visibleDashboards.privats; let i = index" class="p-col-12 p-md-6 p-lg-2 mb-2"
+        style="padding: 0px">
+        <ng-container *ngIf="!isAdmin">
+          <fluxo-dashboard-panel [configStyle]="setPanelStyle(dashboard)" class="pointer" (click)="goToDashboard(dashboard)">
+            <span (click)="setFavoriteDashboard($event, dashboard, 'privats', i)" class="pointer">
+              <i [class]="getStarClass('privats', i)" style="font-size: 16px; color: gold"></i>
+            </span>
+
+            <h3 (click)="goToDashboard(dashboard)" class="pointer" [style]="setPanelStyle(dashboard)"
+              title="{{ dashboard.config.title }}">
+              {{ dashboard.config.title }}
+            </h3>
+            <div class="d-flex justify-content-between align-items-end">
+              <span *ngIf="!isObserver" (click)="deleteDashboard($event, dashboard)" class="pointer">
+                <i class="fa fa-trash" style="font-size: 16px"></i>
+              </span>
+            </div>
+          </fluxo-dashboard-panel>
+        </ng-container>
+
+        <ng-container *ngIf="isAdmin">
+          <fluxo-dashboard-panel [configStyle]="setPanelStyle(dashboard)" class="pointer" (click)="goToDashboard(dashboard)">
+            <span (click)="setFavoriteDashboard($event, dashboard, 'privats', i)" class="pointer">
+              <i [class]="getStarClass('privats', i)" style="font-size: 16px; color: gold"></i>
+            </span>
+            <h3 (click)="goToDashboard(dashboard)" class="pointer" [style]="setPanelStyle(dashboard)"
+              title="{{ dashboard.config.title }}">
+              {{ dashboard.config.title }}
+            </h3>
+            <div class="d-flex justify-content-between align-items-end">
+              <span>{{ dashboard.user.name }}</span>
+
+              <span *ngIf="!isObserver" (click)="deleteDashboard($event,dashboard)" class="pointer">
+                <i class="fa fa-trash" style="font-size: 16px"></i>
+              </span>
+            </div>
+          </fluxo-dashboard-panel>
+        </ng-container>
+      </div>
+      <div *ngIf="visibleDashboards.privats.length == 0" class="ml-3">Todavía hay Cuadros de Mando privados</div>
+    </div>
+  </div>
+
+  <!-- COMUN -->
+  <!--<div class="p-col-12 p-lg-12" id="common-list" >
+    <h4 i18n="@@tituloGrupoComunes" class="visibility-segment">COMUNES</h4>
+
+    <div class="p-grid">
+      <div
+        *ngFor="let dashboard of visibleDashboards.publics; let i = index"
+        class="p-col-12 p-md-6 p-lg-2 mb-2"
+        style="padding: 0px"
+      >
+        <fluxo-dashboard-panel [configStyle]="setPanelStyle(dashboard)">
+          <span
+            *ngIf="!isObserver"
+            (click)="setFavoriteDashboard(dashboard, 'publics', i)"
+            class="pointer"
+          >
+            <i
+              [class]="getStarClass('publics', i)"
+              style="font-size: 16px; color: gold"
+            ></i>
+          </span>
+          <div class="d-flex justify-content-between align-items-end">
+            <h3
+              (click)="goToDashboard(dashboard)"
+              class="pointer"
+              [style]="setPanelStyle(dashboard)"
+              title="{{ dashboard.config.title }}"
+            >
+              {{ dashboard.config.title }}
+            </h3>
+
+            <span
+              *ngIf="!isObserver"
+              (click)="deleteDashboard(dashboard)"
+              class="pointer"
+            >
+              <i class="fa fa-trash" style="font-size: 16px"></i>
+            </span>
+          </div>
+        </fluxo-dashboard-panel>
+      </div>
+    </div>
+  </div>-->
+
+  <!-- GROUPS -->
+  <div class="p-col-12 p-lg-12" id="group-list">
+    <h4 i18n="@@tituloGrupoMisGrupos" class="visibility-segment">POR ROLES</h4>
+
+    <div *ngFor="let group of groups; let i = index" class="p-col-12" style="padding: 0px">
+      <!-- <h6>{{group.name}}:</h6> -->
+
+      <div class="p-grid">
+        <div *ngFor="let dashboard of visibleDashboards.grups | ids: 'group':group" class="p-col-3 p-md-6 p-lg-2 mb-2"
+          style="padding: 0px">
+
+          <ng-container>
+            <fluxo-dashboard-panel [configStyle]="setPanelStyle(dashboard)">
+              <span *ngIf="!isObserver" (click)="setFavoriteDashboard($event, dashboard, 'grups', i)" class="pointer">
+                <i [class]="getStarClass('grups', i)" style="font-size: 16px; color: gold"></i>
+              </span>
+              <h3 (click)="goToDashboard(dashboard)" class="pointer" [style]="setPanelStyle(dashboard)"
+                title="{{ dashboard.config.title }}">
+                {{ dashboard.config.title }}
+              </h3>
+
+              <div class="d-flex justify-content-between align-items-end">
+                <span style="text-align: left">{{
+                  getGroupsNamesByDashboard(dashboard.group)
+                }}</span>
+
+                <span *ngIf="!isObserver" (click)="deleteDashboard($event,dashboard)" class="pointer">
+                  <i class="fa fa-trash" style="font-size: 16px"></i>
+                </span>
+              </div>
+            </fluxo-dashboard-panel>
+          </ng-container>
+        </div>
+      </div>
+    </div>
+
+    <div *ngIf="groups.length == 0" class="ml-3">Todavía hay Cuadros de Mando para roles</div>
+
+  </div>
+
+  <div *ngIf="!isObserver">
+    <button routerLink="/new-dashboard" class="
+        right-side-toggle-no-rotate
+        btn-info btn btn-circle btn-sm
+        pull-right
+        m-l-10
+      ">
+      <i id="newDashboard" class="fa fa-plus text-white" style="font-size: 14px"></i>
+    </button>
+  </div>
+</div>

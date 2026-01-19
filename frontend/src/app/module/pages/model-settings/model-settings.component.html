@@ -1,0 +1,245 @@
+<div class="p-grid animated zoomIn" style="height: 100%;">
+  <div class="p-col-12">
+      <div class="card" style="height: 100%; min-height: 50rem;">
+          <div class="card-body">
+            <h2 class="card-title text-center">¿Qué desea importar / exportar?</h2>
+            <div  class="text-center">
+              <i>Puede importar o exportar Modelos de datos con sus correspondientes conexiones a la base de datos o Cuadros de mandos completos</i>
+            </div>
+              <div class="row" style="height: 10rem; margin-left: 1rem; margin-right: 1rem; margin-top: 3%">
+                  <!-- Modelo -->
+                  <div class="col-2"></div>
+                  <div class="col importbtn text-center" style="margin-right: 3rem; padding: 4.3rem; background-color: #474A59;" (click)="showModel = true; showDashboard = false">
+                    <h2 style="color: white;">
+                      MODELO DE DATOS
+                    </h2>
+                  </div>
+                  <div class="col importbtn text-center" style="margin-right: 3rem; padding: 4.3rem; background-color: #474A59;" (click)="showModel = false; showDashboard = true">
+                    <h2 style="color: white;">
+                      CUADRO DE MANDOS
+                    </h2>
+                  </div>
+                  <div class="col-2"></div>
+              </div>
+
+              <br><br><br>
+              <div class="p-col-12" *ngIf="showModel">
+                <p-card [header]="header1">
+                  <div class="p-grid">
+          
+                    <div class="p-col-12 p-md-6">
+                      <h5> {{exportModelS}}</h5>
+                      <hr>
+                      <form [formGroup]="exportModelForm">
+                        <div class="form-group p-col-12">
+                          <p-dropdown [options]="dataSources" formControlName="model" [placeholder]="header1"
+                            [style]="{width:'50%', padding:'.35rem .75rem'}" (onChange)="exportModel()"> </p-dropdown>
+                        </div>
+                        <div *ngIf="exportModelForm.value.model!=null" class="download-container">
+                          <a style="margin: auto" title="Download JSON" [href]="downloadJsonModelHref" download="model.json">
+                            <i class="fa fa-download"></i> {{downloadModel}}</a>
+                        </div>
+                      </form>
+                    </div>
+          
+                    <div class="p-col-12 p-md-6">
+                      <h5> {{importModelS}}</h5>
+                      <hr>
+                      <div class="p-col-12 p-md-6">
+                        <input type="file" #file style="display: none" (change)="onModelFilesAdded()" />
+                        <button pButton pRipple type="button" (click)="loadFile()" icon="fa fa-upload" iconPos="center" class="p-button-rounded p-button-outlined"> </button>
+                        <ul *ngIf="loadedDM!==null">
+                          <div class="p-col-12" id="dashboardWrapper">
+                            <li>
+                              {{loadedDM.ds.metadata.model_name}}
+                            </li>
+                          </div>
+                        </ul>
+                      </div>
+          
+                      <div *ngIf="!isInconsistentDM" class="p-col-12 ui-md-6">
+                        <i class="fa fa-exclamation-triangle" aria-hidden="true"></i>
+                        <h6> {{modelInconsistenciesS}} </h6>
+                        <li *ngFor="let item of modelInconsistencies"> {{item}} </li>
+                      </div>
+          
+                      <div class="p-col-12">
+                        <button pButton pRipple type="button" class="btn-sm p-button-secondary p-button-raised" [disabled]="!loadedDM"  [label]="import"
+                          (click)="importModel()"></button>
+                      </div>
+                    </div>
+          
+                  </div>
+          
+                </p-card>
+              </div>
+
+              <div class="p-col-12" *ngIf="showDashboard">
+                <p-card [header]="header2">
+                  <div class="p-grid">
+          
+                    <div class="p-col-12 p-md-6">
+                      <h5> {{exportDBS}}</h5>
+                      <hr>
+                      <form [formGroup]="dashBoardForm">
+                        <div class="form-group p-col-12">
+                          <p-dropdown [options]="dashboards" formControlName="dashboard" [placeholder]="header2"
+                            [style]="{width:'50%', padding:'.35rem .75rem'}" (onChange)="exportDashboard()"> </p-dropdown>
+                        </div>
+                        <div *ngIf="dashBoardForm.value.dashboard!=null" class="download-container">
+                          <a style="margin: auto" title="Download JSON" [href]="downloadJsonDashboardHref"
+                            download="dashboard.json">
+                            <i class="fa fa-download"></i> {{downloadDashboard}}</a>
+                        </div>
+                      </form>
+                    </div>
+          
+                    <div class="p-col-12 p-md-6">
+                      <h5> {{importDBS}}</h5>
+                      <hr>
+          
+                      <div class="p-col-12 p-md-6">
+                        <input type="file" #file2 style="display: none" (change)="onDashboardFilesAdded()" />
+                        <button pButton pRipple type="button" (click)="loadDBFile()" icon="fa fa-upload" iconPos="center" class="p-button-rounded p-button-outlined"> </button>
+                        <ul *ngIf="loadedDashboard!==null">
+                          <div class="p-col-12" id="dashboardWrapper">
+                            <li>
+                              {{loadedDashboard.config.title}}
+                            </li>
+                          </div>
+                        </ul>
+                      </div>
+          
+                      <div *ngIf="!isConsistentDB" class="p-col-12 p-md-6">
+                        <i class="fa fa-exclamation-triangle" aria-hidden="true"></i>
+                        <h6> {{DBInconsistenciesS}} </h6>
+                        <li *ngFor="let item of DBInconsistencies"> {{item}} </li>
+                      </div>
+          
+                      <div class="p-col-12">
+                        <button pButton pRipple type="button"class="btn-sm p-button-secondary p-button-raised" [label]="import" [disabled]="!loadedDashboard"
+                          (click)="importDashboard()"> </button>
+                      </div>
+                    </div>
+          
+                  </div>
+                </p-card>
+              </div>
+
+          </div>
+      </div>
+  </div>
+</div>
+
+<div class="container" style="min-width: 85%; padding: 5rem;">
+  <!-- MODELS -->
+  <div class="p-grid">
+
+    <!--<div class="p-col-12" *ngIf="showModel">
+
+      <p-card [header]="header1">
+        <div class="p-grid">
+
+          <div class="p-col-12 p-md-6">
+            <h5> {{exportModelS}}</h5>
+            <hr>
+            <form [formGroup]="exportModelForm">
+              <div class="form-group p-col-12">
+                <p-dropdown [options]="dataSources" formControlName="model" [placeholder]="header1"
+                  [style]="{width:'50%', padding:'.35rem .75rem'}" (onChange)="exportModel()"> </p-dropdown>
+              </div>
+              <div *ngIf="exportModelForm.value.model!=null" class="download-container">
+                <a style="margin: auto" title="Download JSON" [href]="downloadJsonModelHref" download="model.json">
+                  <i class="fa fa-download"></i> {{downloadModel}}</a>
+              </div>
+            </form>
+          </div>
+
+          <div class="p-col-12 p-md-6">
+            <h5> {{importModelS}}</h5>
+            <hr>
+
+            <div class="p-col-12 p-md-6">
+              <input type="file" #file style="display: none" (change)="onModelFilesAdded()" />
+              <button pButton pRipple type="button" (click)="loadFile()" icon="fa fa-upload" iconPos="center" class="p-button-rounded p-button-outlined"> </button>
+              <ul *ngIf="loadedDM!==null">
+                <div class="p-col-12" id="dashboardWrapper">
+                  <li>
+                    {{loadedDM.ds.metadata.model_name}}
+                  </li>
+                </div>
+              </ul>
+            </div>
+
+            <div *ngIf="!isInconsistentDM" class="p-col-12 ui-md-6">
+              <i class="fa fa-exclamation-triangle" aria-hidden="true"></i>
+              <h6> {{modelInconsistenciesS}} </h6>
+              <li *ngFor="let item of modelInconsistencies"> {{item}} </li>
+            </div>
+
+            <div class="p-col-12">
+              <button pButton pRipple type="button" class="btn-sm p-button-secondary p-button-raised" [disabled]="!loadedDM"  [label]="import"
+                (click)="importModel()"></button>
+            </div>
+          </div>
+
+        </div>
+
+      </p-card>
+    </div>-->
+
+
+    <!-- DASHBOARDS -->
+    <!--<div class="p-col-12" *ngIf="showDashboard">
+      <p-card [header]="header2">
+        <div class="p-grid">
+
+          <div class="p-col-12 p-md-6">
+            <h5> {{exportDBS}}</h5>
+            <hr>
+            <form [formGroup]="dashBoardForm">
+              <div class="form-group p-col-12">
+                <p-dropdown [options]="dashboards" formControlName="dashboard" [placeholder]="header2"
+                  [style]="{width:'50%', padding:'.35rem .75rem'}" (onChange)="exportDashboard()"> </p-dropdown>
+              </div>
+              <div *ngIf="dashBoardForm.value.dashboard!=null" class="download-container">
+                <a style="margin: auto" title="Download JSON" [href]="downloadJsonDashboardHref"
+                  download="dashboard.json">
+                  <i class="fa fa-download"></i> {{downloadDashboard}}</a>
+              </div>
+            </form>
+          </div>
+
+          <div class="p-col-12 p-md-6">
+            <h5> {{importDBS}}</h5>
+            <hr>
+
+            <div class="p-col-12 p-md-6">
+              <input type="file" #file2 style="display: none" (change)="onDashboardFilesAdded()" />
+              <button pButton pRipple type="button" (click)="loadDBFile()" icon="fa fa-upload" iconPos="center" class="p-button-rounded p-button-outlined"> </button>
+              <ul *ngIf="loadedDashboard!==null">
+                <div class="p-col-12" id="dashboardWrapper">
+                  <li>
+                    {{loadedDashboard.config.title}}
+                  </li>
+                </div>
+              </ul>
+            </div>
+
+            <div *ngIf="!isConsistentDB" class="p-col-12 p-md-6">
+              <i class="fa fa-exclamation-triangle" aria-hidden="true"></i>
+              <h6> {{DBInconsistenciesS}} </h6>
+              <li *ngFor="let item of DBInconsistencies"> {{item}} </li>
+            </div>
+
+            <div class="p-col-12">
+              <button pButton pRipple type="button"class="btn-sm p-button-secondary p-button-raised" [label]="import" [disabled]="!loadedDashboard"
+                (click)="importDashboard()"> </button>
+            </div>
+          </div>
+
+        </div>
+      </p-card>
+    </div>-->
+  </div>
+</div>

@@ -1,0 +1,23 @@
+<div class="auth-container">
+  <div class="auth-card">
+    <div class="brand">
+      <img src="assets/images/fluxo.png" alt="Fluxo logo" class="brand__logo" />
+    </div>
+
+    <form ngNativeValidate #f="ngForm" (ngSubmit)="login(f)" class="auth-form">
+      <div class="field">
+        <label>Usuario</label>
+        <input type="text" name="email" required ngModel />
+      </div>
+
+      <div class="field">
+        <label>Password</label>
+        <input type="password" name="password" required ngModel />
+      </div>
+
+      <button type="submit" class="btn-primary">Sign in</button>
+
+      <p class="hint">Demo credentials: <strong>root / default</strong></p>
+    </form>
+  </div>
+</div>

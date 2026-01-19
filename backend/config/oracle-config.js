@@ -1,0 +1,1 @@
+module.exports.FLUXO_ORACLE_CLIENT = '/fluxo/oracle/instantclient';

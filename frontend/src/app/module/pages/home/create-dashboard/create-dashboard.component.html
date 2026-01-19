@@ -1,0 +1,73 @@
+<div class="p-grid animated zoomIn">
+    <div class="p-col-12">
+        <div class="card">
+            <div class="card-body">
+                <div body>
+                    <div class="row mb-2">
+                        <div class="col">
+                            <h2 class="card-title">Nuevo Cuadro de Mandos</h2>
+                        </div>
+                    </div>
+
+                    <form [formGroup]="form" class="form-horizontal form-material" (ngSubmit)="createNewDashboard()">
+
+                        <div class="form-group">
+                            <div class="row">
+                                <div class="col-2">
+                                    <label i18n="@@inputNombre">Nombre* </label>
+                                </div>
+                                <div class="col-10">
+                                    <input id="float-dash" formControlName="name" type="text"
+                                        placeholder="Nombre del cuadro de mandos" autocomplete="off" pInputText required
+                                        style="width: 100%;">
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <div class="row">
+                                <div class="col-2">
+                                    <label i18n="@@labelDameNombre" for="float-dash">Origen de Datos*</label>
+                                </div>
+                                <div class="col-10">
+                                    <p-dropdown id="float-ds" formControlName="ds" [options]="dss"
+                                        optionLabel="model_name" [filter]="true" [showClear]="true"
+                                        i18n-placeholder="@@selectFuenteDatos" placeholder="Origen de datos" required
+                                        [style]="{'minWidth':'100%'}"></p-dropdown>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <div class="row">
+                                <div class="col-2">
+                                    <label i18n="@@labelDameNombre" for="float-dash">Tipo*</label>
+                                </div>
+                                <div class="col-10">
+                                    <div style="margin: 8px">
+                                        <p-selectButton [options]="visibleTypes" formControlName="visible"
+                                            (onChange)="handleSelectedBtn($event)"></p-selectButton>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="p-col-12 " *ngIf="display.groups">
+                            <p-multiSelect id="float-grups" formControlName="group" [options]="grups" [filter]="false"
+                                optionLabel="name" defaultLabel="Selecciona un grupo *"></p-multiSelect>
+                        </div>
+
+                    </form>
+                </div>
+
+
+                <div footer>
+                    <div class="ui-dialog-buttonpanel ui-widget-content ui-helper-clearfix text-right">
+                        <button type="submit" pButton icon="fa fa-save" i18n-label="@@guardarBtn" label="Confirmar"
+                            icon="fa fa-check" id="fluxo_add_dashboard_confirmar" (click)="createNewDashboard()"></button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

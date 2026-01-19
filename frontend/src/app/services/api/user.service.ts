@@ -1,0 +1,231 @@
+import { Injectable } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
+import { Router } from '@angular/router';
+import { Observable, BehaviorSubject } from 'rxjs';
+import { map } from 'rxjs/operators';
+import { ApiService } from './api.service';
+import { GlobalService } from './global.service';
+import { AlertService } from '../alerts/alert.service';
+
+import { User } from '@fluxo/models/model.index';
+import Swal, { SweetAlertOptions } from 'sweetalert2';
+
+@Injectable()
+export class UserService extends ApiService {
+    private route = '/admin/user';
+
+    public user: User;
+    public isAdmin: boolean;
+    public token: string;
+
+    constructor( protected http: HttpClient,
+                 private router: Router,
+                 private globalService: GlobalService,
+                 private alertService: AlertService) {
+        super(http);
+        this.loadStorage();
+    }
+
+    getUsers(): Observable<any> {
+        return this.get(this.route);
+    }
+
+    getUser(id: string): Observable<any> {
+        return this.get(`${this.route}/${id}`);
+    }
+
+    getIsAdminUser(id: string): Observable<any> {
+        return this.get(`${this.route}/is-admin/${id}`);
+    }
+
+    searchUser(param: string) {
+        return this.globalService.search(param)
+            .pipe(map((res: any) => (res.users)));
+    }
+
+    /** Create new user */
+    createUser(user: User): Observable<any> {
+        return this.post(this.route, user);
+    }
+
+    /** Update User credentials and save in localstorage */
+    updateUser(user: User): Observable<any> {
+        const options = 
+        {
+            title: `Datos actualizados correctamente`,
+            icon: 'success',
+            showClass: {
+                popup: 'animated fadeInDown faster',
+                icon: 'animated heartBeat delay-1s'
+            },
+            hideClass: {
+                popup: 'animated fadeOutUp faster',
+            },
+            confirmButtonColor: '#3085d6'
+        } as SweetAlertOptions;
+        return this.put(`${this.route}/me/${user._id}`, user).pipe(
+            map((res: any) => {
+                this.savingStorage(res.user._id, this.token, res.user);
+                Swal.fire(options);
+                return true;
+            })
+        );
+    }
+
+    manageUpdateUsers(user: User): Observable<any> {
+        return this.put(`${this.route}/management/${user._id}`, user);
+    }
+
+    /** Delete User */
+    deleteUser(id: string): Observable<any> {
+        const options = 
+        {
+            title: $localize`:@@DeletedUser:Usuario borrado`,
+            text: $localize`:@@UserDeletedOk:El usuario a sido eliminado correctamente`,
+            icon: 'success',
+            showClass: {
+                popup: 'animated fadeInDown faster',
+                icon: 'animated heartBeat delay-1s'
+            },
+            hideClass: {
+                popup: 'animated fadeOutUp faster',
+            },
+            confirmButtonColor: '#3085d6'
+        } as SweetAlertOptions;
+        
+        return this.delete(`${this.route}/${id}`)
+            .pipe(map(() => {
+                    Swal.fire(options);
+                    return true;
+                })
+            );
+    }
+
+    /** Save User and Token in localstorage */
+    savingStorage(id: string, token: string, user: User) {
+        sessionStorage.setItem('id', id);
+        sessionStorage.setItem('token', token);
+        sessionStorage.setItem('user', JSON.stringify(user));
+
+        this.user = user;
+        this.token = token;
+
+        this.getIsAdminUser(this.user._id).subscribe(
+            (value: any) => {
+                console.log(value); this.isAdmin = value.isAdmin
+            },
+            (err) => this.alertService.addError(err)
+        );
+    }
+
+    /** Login user into app */
+    login(user: User, remember: boolean): Observable<any> {
+        if (remember) {
+            sessionStorage.setItem('email', user.email);
+        } else {
+            sessionStorage.removeItem('email');
+        }
+
+        return this.post(`${this.route}/login`, user, true)
+            .pipe(map((res: any) => {
+                this.savingStorage(res.id, res.token, res.user);
+                return true;
+            }, (err) =>this.alertService.addError(err))
+        );
+    }
+
+    /** Renovar Token */
+    refreshToken() {
+        return this.get( `${this.route}/refresh-token` )
+            .pipe(map((res: any) => {
+                    this.token = res.token;
+                    sessionStorage.setItem('token', this.token);
+
+                    return true;
+                })
+            );
+    }
+
+    /** Login Google Accounts into app */
+    loginGoogle(token: string) {
+        return this.post(`${this.route}/login/google/`, { token }, true).pipe(
+            map((res: any) => {
+                this.savingStorage(res.id, res.token, res.user);
+                return true;
+            })
+        );
+    }
+
+    /** Load items localstorage */
+    loadStorage() {
+        if (sessionStorage.getItem('token')) {
+            this.token = sessionStorage.getItem('token');
+            this.user = JSON.parse(sessionStorage.getItem('user'));
+
+            this.getIsAdminUser(this.user._id).subscribe(
+                (value: any) => this.isAdmin = value.isAdmin,
+                (err) => this.alertService.addError(err)
+            );
+        } else {
+            this.token = '';
+            this.user = null;
+        }
+    }
+
+    /** Verify if user is logged */
+    isLogged() {
+        return this.token.length > 5 || !!sessionStorage.getItem('token');
+    }
+
+    /** Logout user and clean localstorage */
+    logout() {
+        this.user = null;
+        this.token = '';
+
+        sessionStorage.removeItem('user');
+        sessionStorage.removeItem('token');
+
+        this.router.navigate(['/login']);
+    }
+
+    /** Change the user profile image */
+    changeImage(file: File, id: string, from?: string, data:boolean=false) {
+        let title='Imagen de perfil actualizada';
+        if(data) title='Datos actualizados correctamente';
+        const params = {file, id, from};
+        const options = 
+        {
+            title: $localize`:@@picUpdated:${title}`,
+            icon: 'success',
+            showClass: {
+                popup: 'animated fadeInDown faster',
+                icon: 'animated heartBeat delay-1s'
+            },
+            hideClass: {
+                popup: 'animated fadeOutUp faster',
+            },
+            confirmButtonColor: '#3085d6'
+        } as SweetAlertOptions;
+        this.globalService.uploadFile(params)
+            .then((res: any) => {
+                if (from === 'user') {
+                    this.user.img = res.user.img;
+                    Swal.fire(options);
+                    this.savingStorage(id, this.token, this.user);
+                } else if (from === 'group') {
+
+                }
+            }).catch((err) => {
+                this.alertService.addError(err)
+            });
+    }
+
+    getUserObject(){
+        return JSON.parse(sessionStorage.getItem('user'));
+    }
+
+    getToken(){
+        return sessionStorage.getItem('token');
+    }
+}
+

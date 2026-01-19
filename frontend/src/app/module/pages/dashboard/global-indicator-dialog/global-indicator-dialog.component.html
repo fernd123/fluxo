@@ -1,0 +1,220 @@
+<fluxo-dialog [inject]="dialog" >
+
+    <div body >
+        <!-- PASO 1 DEFINIR LOS ESTILOS DE LAS PRIORIDADES -->
+        <p-card [header]="header1" *ngIf="step === 1">
+            <div class="row">
+                <div class="col-md-3">
+                    <h6 i18n="@@ChangeBackgroundColor" style="margin-bottom: 1em;">Condición Óptima</h6>
+                    <p-colorPicker class="fluxo-color-pick" [(ngModel)]="conditionStyles.optimum.color" format="hex" appendTo="body"></p-colorPicker>
+                    <input type="text" pInputText class="fluxo-color-pick" [(ngModel)]="conditionStyles.optimum.color" >
+                    <br><h6 i18n="@@ChangeBackgroundColor" style="margin-top: 1em;">Texto</h6>
+                    <input type="text" pInputText  [(ngModel)]="conditionStyles.optimum.text" >
+                </div>
+
+                <div class="col-md-3">
+                    <h6 i18n="@@ChangeBackgroundColor" style="margin-bottom: 1em;">Peligro</h6>
+                    <p-colorPicker class="fluxo-color-pick" [(ngModel)]="conditionStyles.danger.color" format="hex" appendTo="body"></p-colorPicker>
+                    <input type="text" pInputText class="fluxo-color-pick" [(ngModel)]="conditionStyles.danger.color" >
+                    <br><h6 i18n="@@ChangeBackgroundColor" style="margin-top: 1em;">Texto</h6>
+                    <input type="text" pInputText  [(ngModel)]="conditionStyles.danger.text" >
+                </div>
+            
+                <div class="col-md-3">
+                    <h6 i18n="@@ChangeBackgroundColor" style="margin-bottom: 1em;">Alerta</h6>
+                    <p-colorPicker class="fluxo-color-pick" [(ngModel)]="conditionStyles.alert.color" format="hex" appendTo="body"></p-colorPicker>
+                    <input type="text" pInputText class="fluxo-color-pick" [(ngModel)]="conditionStyles.alert.color" >
+                    <br><h6 i18n="@@ChangeBackgroundColor" style="margin-top: 1em;">Texto</h6>
+                    <input type="text" pInputText [(ngModel)]="conditionStyles.alert.text" >
+                </div>
+
+                <div class="col-md-3">
+                    <h6 i18n="@@ChangeBackgroundColor" style="margin-bottom: 1em;">Información</h6>
+                    <p-colorPicker [(ngModel)]="conditionStyles.info.color" format="hex" appendTo="body"></p-colorPicker>
+                    <input type="text" pInputText class="fluxo-color-pick" [(ngModel)]="conditionStyles.info.color" >
+                    <br><h6 i18n="@@ChangeBackgroundColor" style="margin-top: 1em;">Texto</h6>
+                    <input type="text" pInputText [(ngModel)]="conditionStyles.info.text" >
+                </div>
+            </div>
+        </p-card>
+<!--
+        <p-card [header]="header2" *ngIf="step === 2">
+                <div class="row" *ngFor="let p of panels">
+                    <div class="col-md-3">
+                        <h6 [id]="p.id">
+                            {{ p.title }}
+                        </h6>
+                    </div>
+                    <div class="col-md">
+                        <select name="priorityDropdown" id="priorityDropdown" (click)="addPanelPriority(p, $event)">
+                            <option selected="--">--</option>
+                            <option value="height">Alta</option>
+                            <option value="medium">Media</option>
+                            <option value="low">Baja</option>
+                        </select>
+                    </div>
+                </div>
+        </p-card>
+    -->
+        
+    <p-card [header]="header2" *ngIf="step === 2">
+            <div class="row" *ngIf="!newRule">
+                <div class="col-md-10" style="width: 100%;">
+                    <p-dropdown id="selectPanel" [options]="priorityLabelList"
+                    filter="true" [style]="{'width': '100%'}" optionLabel="title"
+                    i18n-placeholder="@@placeholderTables" placeholder="Seleccione un tipo de condición"
+                    appendTo="body" [(ngModel)]="selectedPriorityRule"> <!-- (onChange)="getColumnsByTable()" (onChange)=resetSelectedValues()  -->
+                </p-dropdown>
+            </div>
+            <div class="col-md-2">
+                <button id="newRuleIndicatorButton" type="submit"  pButton (click)="clickNewRule()" i18n-label="@@guardarBtn"
+                label="Nueva Condicion" icon="fa fa-plus" class="p-button-raised p-button-primary"></button>
+            </div>
+            </div>
+
+            <div *ngIf="!newRule">
+                <br>
+                <h5>Condiciones definidas</h5>
+                <h6 *ngIf="conditionRuleList.length == 0" style="color: tomato">Todavía no hay condiciones definidas</h6>
+                <ul>
+                    <li *ngFor="let item of conditionRuleList">
+                    <div class="wrap-alert">
+                        <span class="dot" [ngStyle]="{'background-color':item.color, 'marginTop':'3px'}"></span>
+                        <strong>{{item.type.title}}:</strong> &nbsp;&nbsp; {{this.getConditionLabel(item.alerts)}}
+                        <i class="fa fa-close" style="color: #c0555e; cursor: pointer; margin-top: 2px;"
+                        (click)="deleteRule(item)"></i>
+                    </div>
+                    </li>
+                </ul>
+            </div>
+            
+            <div *ngIf="newRule">
+                <div class="p-grid">
+                    <div class="p-col-12">
+                        <br>
+                        <div class="p-grid">
+                            <div class="p-col-6">
+                                <p-dropdown id="selectPanel" [options]="panels"
+                                    filter="true" optionLabel="title" [style]="{'width': '100%'}"
+                                    i18n-placeholder="@@placeholderTables" placeholder="Seleccione un indicador"
+                                    appendTo="body" [(ngModel)]="selectedPanel"> <!-- (onChange)="getColumnsByTable()" (onChange)=resetSelectedValues()  -->
+                                </p-dropdown>
+                            </div>
+
+                            <div class="p-col-6">
+                                <h5>{{ selectedPriorityRule.title }}</h5>
+                                <div id="conditionLabelCondition" #conditionLabelCondition></div>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+
+            <br>
+            <div [header]="header3_1" *ngIf="newRule && selectedPanel != null">
+                <h5 style="font-weight: bold;">{{ header3_1 }} </h5>
+                <div body class=p-grid>            
+                    <div class="p-col-12">
+                    <h6 i18n="@@kpiAlertH6" class="custom-border-b1">
+                        Generar condición
+                    </h6>
+                    <div class="p-grid">
+                        <div class="p-col-2">
+                        <h6>Valor</h6>
+                        <p>{{alertInfo}}</p>
+                        <div class="chart-color-selection">
+                            <div class="mb-1">
+                            <input type="number" [(ngModel)]="value" pInputText style="width: 40%" />
+                            </div>
+                
+                        </div>
+                        </div>
+                        <div class="p-col-2">
+                            <h6 i18n="@@kpiGreatSmallEqualH6">
+                                Operador
+                            </h6>
+                            <div class="mb-1">
+                                <div class="p-field-radiobutton">
+                                    <p-radioButton name="operand" value="<" [(ngModel)]="operand" inputId="operand1"></p-radioButton>
+                                    <label for="operand1">&nbsp; &lt; </label>
+                                </div>
+                                <div class="p-field-radiobutton">
+                                    <p-radioButton name="operand" value="=" [(ngModel)]="operand" inputId="operand2"></p-radioButton>
+                                    <label for="operand2">&nbsp; = </label>
+                                </div>
+                                <div class="p-field-radiobutton">
+                                    <p-radioButton name="operand" value=">" [(ngModel)]="operand" inputId="operand3"></p-radioButton>
+                                    <label for="operand3">&nbsp; &gt; </label>
+                                </div>
+                            </div>
+                        </div>
+                
+                        <!--<div class="p-col-2" *ngIf="alerts.length != 0">
+                            <h6 i18n="@@kpiGreatSmallEqualH6">
+                                Condición respecto a la anterior regla
+                            </h6>
+                            <div class="mb-1">
+                                <div class="p-field-radiobutton">
+                                <p-radioButton name="type" value="and" [(ngModel)]="type" inputId="and"></p-radioButton>
+                                <label for="and1">AND</label>
+                                </div>
+                                <div class="p-field-radiobutton">
+                                <p-radioButton name="type" value="or" [(ngModel)]="type" inputId="or"></p-radioButton>
+                                <label for="or1">OR</label>
+                                </div>
+                            </div>
+                        </div>-->
+                
+                        <!--<div class="p-col-2">
+                        <h6 i18n="@@colorKpiH6">
+                            Color
+                        </h6>
+                        <div class="chart-color-selection">
+                            <div class="mb-1">
+                            <input type="text" [(ngModel)]="color" pInputText style="width: 40%" />
+                            <p-colorPicker [(ngModel)]="color" appendTo="body"></p-colorPicker>
+                            </div>
+                        </div>
+                        </div>-->
+                        <div class="p-col-3">
+                        <h6 i18n="@@kpiAlerts">
+                            Alertas
+                        </h6>
+                        <ul>
+                            <li *ngFor="let item of alerts">
+                            <div class="wrap-alert">
+                                <span class="dot" [ngStyle]="{'background-color':item.color, 'marginTop':'3px'}"></span>
+                                {{item.panel.title}} &nbsp; KPI &nbsp; {{item.operand}} &nbsp;
+                                {{ item.value | number : '1.0-2' : 'es'}} &nbsp;
+                                <i class="fa fa-close" style="color: #c0555e; cursor: pointer; margin-top: 2px;"
+                                (click)="deleteAlert(item)"></i>
+                            </div>
+                            </li>
+                        </ul>
+                        </div>
+                    </div>
+                    </div>
+                    <div class="p-col-2">
+                    <button i18n="@@addAlert" class="btn-sm btn-secondary" i18n-title="@@addAlert" title="Añadir alerta"
+                        (click)="addAlert()" [disabled]="color === undefined || operand === undefined"> Añadir alerta
+                    </button>
+                    </div>
+                </div>
+            </div>
+        </p-card>
+
+    </div>
+
+
+    <div footer>
+        <div class="ui-dialog-buttonpane ui-widget-content ui-helper-clearfix text-right footer-line">
+            <button id="backGlobalIndicatorButton" type="submit"  pButton (click)="clickBackGlobalFilterButton()" i18n-label="@@guardarBtn"
+                label="Anterior" icon="fa fa-arrow-left" class="p-button-raised p-button-primary" [disabled]="step === 1"></button>
+            <button id="nextGlobalIndicatorButton" type="submit"  pButton (click)="clickGlobalFilterButton()" i18n-label="@@guardarBtn"
+                label="Siguiente" icon="fa fa-arrow-right" class="p-button-raised"></button>
+            <button type="button" pButton (click)="closeDialog()" class="p-button-raised p-button-danger"
+                i18n-label="@@cancelarBtn" label="Cancelar"></button>
+        </div>
+    </div>
+</fluxo-dialog>

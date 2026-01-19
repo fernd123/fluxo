@@ -1,0 +1,20 @@
+<p-dialog [(visible)]="inject.display" [dismissableMask]="true" [modal]="true"
+          [closable]="false" [responsive]="true" [draggable]="false"
+          [showHeader]="false" [style]="{width: '98%', height: '90vh'}" [contentStyle]="{minHeight: '90vh'}"
+          appendTo="body">
+
+    <div class="p-2" (click)="setTitle()">
+        <span class="ml-2">Título: </span>
+        <span *ngIf="!clicked" style="font-size: x-large;">
+            <!--<i class="pi pi-info-circle" style="cursor: pointer; margin-right: 5px; font-size: 2rem" [pTooltip]="ptooltipTitle"></i>-->
+        {{newText}}</span>
+
+        <input *ngIf="!!clicked" (focusout)="clicked = false" type="text"  class="w-100" [(ngModel)]="newText" pInputText autofocusOnShow
+        style="font-size: x-large;">
+    </div>
+
+    <ng-container *ngIf="inject.display">
+        <ng-content></ng-content>
+    </ng-container>
+
+</p-dialog>

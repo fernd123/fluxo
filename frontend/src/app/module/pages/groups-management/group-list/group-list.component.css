@@ -1,0 +1,11 @@
+#profileImage {
+  width: 67px;
+  height: 44px;
+  border-radius: 10%;
+  background: var(--bluegray-700);
+  font-size: 20px;
+  color: #fff;
+  text-align: center;
+  padding: 5px;
+  margin-left: 40%;
+}

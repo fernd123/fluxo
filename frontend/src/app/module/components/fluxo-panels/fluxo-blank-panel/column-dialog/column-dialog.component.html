@@ -1,0 +1,390 @@
+<fluxo-dialog [inject]="dialog">
+
+    <div body class="p-grid mb-0 pb-0">
+
+        <div class="p-col-12 p-lg-2">
+
+            <h4 i18n="@@agregacionesH4">
+                Agregaciones
+            </h4>
+            <hr>
+
+            <div class="aggregation-list">
+                <div class="aggregation-box" *ngFor="let aggregation of aggregationsTypes"
+                    (click)="addAggregation(aggregation)"
+                    [ngClass]="aggregation.selected === true ? 'aggregation-active' : ''">
+
+                    <span>{{getAggName(aggregation.value)}}</span>
+
+                </div>
+            </div>
+
+        </div>
+
+        <!-- Ordernacion -->
+        <div class="p-col-12 p-lg-2">
+
+            <h4 i18n="@@ordenacionH4">
+                Ordenación
+            </h4>
+            <hr>
+
+            <div class="aggregation-list">
+                <div class="aggregation-box" *ngFor="let ordenation of ordenationTypes"
+                    (click)="addOrdenation(ordenation)"
+                    [ngClass]="ordenation.selected === true ? 'aggregation-active' : ''">
+
+                    <span>{{ordenation.display_name | uppercase}}</span>
+
+                </div>
+            </div>
+
+        </div>
+
+        <!-- Filtros -->
+        <div class="p-col-8">
+
+            <h4 i18n="@@filtrarH4">
+                Filtrar
+            </h4>
+            <hr>
+
+            <div class="p-grid mt-2">
+
+                <div class="p-col-12 mt-1" [ngClass]="{ 'p-md-6': (!display.between && !display.calendar ) || (!!display.calendar )}">
+
+                    <span class="p-float-label">
+                        <p-dropdown id="types" [options]="filter.types" [(ngModel)]="filterSelected" optionLabel="label"
+                            [autoDisplayFirst]="false" [style]="{'width': '100%'}" [showClear]="true"
+                            (onChange)="handleFilterChange(filterSelected)">
+                        </p-dropdown>
+
+                        <label i18n="@@tiposFiltrosLabel" for="types">
+                            Tipos de filtro
+                        </label>
+
+                    </span>
+
+                </div>
+
+                <ng-container *ngIf="!display.between">
+
+                    <div class="p-col-12 p-md-6">
+
+                        <ng-container *ngIf="!!display.calendar && !filter.switch">
+
+                            <div >
+
+                                <!-- <label i18n="@@fechaLabel" class="p-float-label" for="datepicker">
+                                    Fecha
+                                </label> -->
+
+                                <input id="datepicker" [type]="inputType" class="w-100" [(ngModel)]="filterValue.value1"
+                                    (input)="handleValidForm({value1: $event.target.value})" pInputText required>
+                    
+
+                            </div>
+
+                        </ng-container>
+
+                        <ng-container *ngIf="!display.calendar && !filter.switch">
+
+                            <span *ngIf="display.filterValue" class="p-float-label mt-1">
+
+                                <input id="float-input" [type]="inputType" class="w-100"
+                                    [(ngModel)]="filterValue.value1"
+                                    (input)="handleValidForm({value1: $event.target.value})" pInputText required>
+
+                                <label i18n="@@valorFiltrarLabel" for="float-input">
+                                    Valor a filtrar
+                                </label>
+
+                            </span>
+
+                        </ng-container>
+
+                        <ng-container *ngIf="filter.switch">
+
+                            <span class="p-float-label mt-1 edaColumnDialogFilter">
+
+                                <p-multiSelect id="float-input" [options]="dropDownFields"
+                                    [(ngModel)]="filterValue.value1" [virtualScroll]="true" [itemSize]="34"
+                                    [filter]="true" defaultLabel="Selecciona..." [style]="{width: '100%'}"
+                                    (onChange)="handleValidForm({value1: filterValue.value1})"
+                                    [selectionLimit]="limitSelectionFields">
+                                </p-multiSelect>
+
+                                <label *ngIf="filterValue.value1" i18n="@@valorFiltrarLabel" for="float-input">
+                                    Valor a filtrar
+                                </label>
+
+                            </span>
+
+                        </ng-container>
+
+                    </div>
+
+                </ng-container>
+
+                <ng-container *ngIf="!!display.between">
+
+                    <ng-container *ngIf="!!display.calendar && !filter.switch">
+
+                        <div class="p-col-6 mt-3">
+
+                            <div style="margin-top: -0.8em;">
+
+                                <!-- <label i18n="@@DateSelectRange" class="p-float-label" for="datepicker1">
+                                    Selecciona un rango
+                                </label> -->
+
+                                <fluxo-date-picker #myCalendar (onDatesChanges)="processPickerEvent($event)">
+                                </fluxo-date-picker>
+
+                            </div>
+
+                        </div>
+
+                        <!-- <div class="p-col-6 mt-3">
+
+                            <div class="form-group mb-0">
+
+                                <label i18n="@@fechaFinalLabel" class="p-float-label" for="datepicker2">
+                                    Fecha final
+                                </label>
+
+                                <input id="datepicker2" [type]="inputType" class="w-100" [(ngModel)]="filterValue.value2"
+                                    (input)="handleValidForm({value2: $event.target.value})" pInputText required>
+
+                            </div>
+
+                        </div> -->
+
+                    </ng-container>
+
+                    <ng-container *ngIf="!display.calendar && !filter.switch">
+
+                        <div class="p-col-6 mt-3">
+
+                            <span class="p-float-label">
+
+                                <input id="float-input" [type]="inputType" class="w-100"
+                                    [(ngModel)]="filterValue.value1"
+                                    (input)="handleValidForm({value1: $event.target.value})" pInputText required>
+
+                                <label i18n="@@valor1Label" for="float-input">
+                                    Valor 1
+                                </label>
+
+                            </span>
+
+                        </div>
+
+                        <div class="p-col-6 mt-3">
+
+                            <span class="p-float-label">
+
+                                <input id="float-input" [type]="inputType" class="w-100"
+                                    [(ngModel)]="filterValue.value2"
+                                    (input)="handleValidForm({value2: $event.target.value})" pInputText required>
+
+                                <label i18n="@@valor2Label" for="float-input">
+                                    Valor 2
+                                </label>
+
+                            </span>
+
+                        </div>
+
+                    </ng-container>
+
+                    <ng-container *ngIf="filter.switch">
+
+                        <div class="p-col-6 mt-3">
+
+                            <div class="form-group mb-0">
+
+                                <label i18n="@@valor1Label" class="p-float-label" for="float-input1">
+                                    Valor 1
+                                </label>
+
+                                <p-multiSelect [options]="dropDownFields" [(ngModel)]="filterValue.value1"
+                                    [virtualScroll]="true" [itemSize]="34" [filter]="false" [style]="{width: '100%'}"
+                                    [panelStyle]="{minWidth:'100%'}"
+                                    (onChange)="handleValidForm({value1: filterValue.value1})"
+                                    defaultLabel="Selecciona..." [selectionLimit]="limitSelectionFields"
+                                    id="float-input1">
+                                </p-multiSelect>
+
+                            </div>
+
+                        </div>
+
+                        <div class="p-col-6 mt-3">
+
+                            <div class="form-group mb-0">
+
+                                <label i18n="@@valor2Label" class="p-float-label" for="float-input2">
+                                    Valor 2
+                                </label>
+
+                                <p-multiSelect [options]="dropDownFields" [(ngModel)]="filterValue.value2"
+                                    [virtualScroll]="true" [itemSize]="34" [filter]="false" [style]="{width: '100%'}"
+                                    [panelStyle]="{minWidth:'100%'}"
+                                    (onChange)="handleValidForm({value2: filterValue.value2})"
+                                    defaultLabel="Selecciona..." [selectionLimit]="limitSelectionFields"
+                                    id="float-input2">
+                                </p-multiSelect>
+
+                            </div>
+
+                        </div>
+
+                    </ng-container>
+
+                </ng-container>
+
+                <ng-container>
+                    <div class="p-col-12">
+
+
+                        <div class="p-grid">
+
+                            <div class="p-col-1">
+
+                                <label i18n="@@optionsLabel" for="filter_options">
+                                    Opciones
+                                </label>
+
+                                <br>
+
+                                <p-inputSwitch id="filter_options" [(ngModel)]="filter.switch"
+                                    [disabled]="display.switchButton" (onChange)="loadDropDrownData()">
+                                </p-inputSwitch>
+
+                                <span class="state-label" *ngIf="filter.switch">Si</span>
+
+                                <span class="state-label" *ngIf="!filter.switch">No</span>
+
+                            </div>
+
+                            <div class="p-col-3" style="margin-left: 25px; padding: 25px;">
+
+                                <p-button (onClick)="addFilter()" [disabled]="display.filterButton"
+                                    i18n-label="@@addFilterBtn" label="Añadir filtro"></p-button>
+
+                            </div>
+
+                        </div>
+                    </div>
+                </ng-container>
+
+            </div>
+
+        </div>
+        <div class="p-col-12">
+
+            <div class="p-grid">
+                <div class="p-col-12 p-lg-2">
+
+                    <ng-container *ngIf="selectedColumn">
+
+                        <ng-container *ngIf="selectedColumn.column_type === 'date'">
+
+                            <h4 i18n="@@dateFormatH4">
+                                Formato
+                            </h4>
+
+                            <hr>
+
+                            <div class="aggregation-list">
+
+                                <div class="aggregation-box" *ngFor="let format of formatDates"
+                                    (click)="addFormatDate(format)"
+                                    [ngClass]="format.selected === true ? 'aggregation-active' : ''">
+
+                                    <span>{{format.display_name | uppercase}}</span>
+
+                                </div>
+
+                            </div>
+
+                            <div  style="margin-top: 1.5em; margin-left: 1em;" [pTooltip]="cumulativeSumTooltip" tooltipPosition="left">
+                                <h6 i18n="@@cumulativeSum">Suma acumulativa</h6>
+                                <p-inputSwitch id="cumulativeSum" [(ngModel)]="cumulativeSum"
+                                    (onChange)="handleCumulativeSum()" [disabled]="!cumulativeSumAllowed()"></p-inputSwitch >
+                            </div>
+
+                        </ng-container>
+
+                    </ng-container>
+
+                </div>
+
+                <div class="p-col-9 ">
+                    <h4 i18n="@@FiltersH4">
+                        Filtros
+                    </h4>
+                    <hr>
+
+                    <div *ngIf="filter.forDisplay.length !== 0" class="p-col-12 foot-card">
+
+                        <p-scrollPanel [style]="{width: '100%', height: '120px'}" styleClass="custombar1">
+
+                            <ng-container *ngFor="let filtre of filter.forDisplay">
+                                <p *ngIf="filtre.filter_elements.length === 0" class="d-flex align-items-center">
+                                    <b class="mr-2" style="margin: 2px;">
+                                        * {{ selectedColumn.display_name.default }} is
+                                        {{ filtre.filter_type }}
+                                    </b>
+
+                                    <i class="ui-dropdown-clear-icon pi pi-times pointer"
+                                        (click)="removeFilter(filtre)"></i>
+                                </p>
+
+                                <p *ngIf="filtre.filter_elements.length === 1" class="d-flex align-items-center">
+                                    <b class="mr-2" style="margin: 2px;">
+                                        * {{ selectedColumn.display_name.default }}
+                                        {{ filtre.filter_type }}
+                                        "{{ filtre.filter_elements[0].value1 }}"
+                                    </b>
+
+                                    <i class="ui-dropdown-clear-icon pi pi-times pointer"
+                                        (click)="removeFilter(filtre)"></i>
+                                </p>
+
+                                <p *ngIf="filtre.filter_elements.length === 2" class="d-flex align-items-center">
+                                    <b class="mr-2" style="margin: 2px;">
+                                        * {{ selectedColumn.display_name.default }}
+                                        {{ filtre.filter_type }}
+                                        "{{ filtre.filter_elements[0].value1}}" Y "{{ filtre.filter_elements[1].value2
+                                        }}"
+                                    </b>
+
+                                    <i class="ui-dropdown-clear-icon pi pi-times pointer"
+                                        (click)="removeFilter(filtre)"></i>
+                                </p>
+
+                            </ng-container>
+
+                        </p-scrollPanel>
+
+                    </div>
+
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <div footer>
+
+        <div class="ui-dialog-buttonpane ui-widget-content ui-helper-clearfix text-right footer-line">
+            <button type="button" pButton (click)="closeDialog()" class="p-button-raised"
+                i18n-label="@@guardarButton" icon="fa fa-check" label="Confirmar"
+                id="fluxo_column_dialog_confirmar"></button>
+        </div>
+
+    </div>
+
+</fluxo-dialog>

@@ -1,0 +1,128 @@
+<div class="p-grid animated zoomIn">
+
+    <div class="p-col-12">
+        <div class="card">
+            <div class="card-body">
+                <h2 i18n="@@tituloPerfilUsuario" class="card-title">Perfil del usuario</h2>
+
+                <form ngNativeValidate #f="ngForm" (ngSubmit)="guardar(f.value)" class="form p-t-20">
+
+                    <div class="row">
+                        <div class="col-md-2"></div>
+                        <div class="col">
+                            <div class="card">
+                                <div class="card-body">
+                                    <h4 i18n="Label Input Imagen|Label del input imagen de usuario@@labelImagenUsuario" class="card-title" style="text-align: center;">
+                                        Imagen de perfil</h4>
+                    
+                                    <div class="text-center">
+                                        <img *ngIf="!imageTemp" [src]="user.img | image" class="w-150">
+                                        <img *ngIf="imageTemp" [src]="imageTemp" class="w-150">
+                                    </div>
+                    
+                                    <input (change)="selectImage( $event.target.files[0] )" type="file" class="mt-1">
+                    
+                                    <br><br>
+                    
+                                    <!--<button (click)="changeImage()" [disabled]="!imageUpload" type="button"
+                                        class="btn btn-block btn-success waves-effect waves-light m-r-10">
+                                        <span i18n="Button|Button actualizar foto profile@@button">Actualizar Foto</span>
+                                    </button>-->
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-2"></div>
+                    </div>
+                    <br><br>
+
+                    <div class="form-group">
+                        <div class="row">
+                            <div class="col-2">
+                                <label i18n="@@labelUsuario">Nombre y Apellidos</label>
+                            </div>
+                            <div class="col">
+                                <div class="ui-inputgroup">
+                                    <input pInputText [ngModel]="user.firstname" name="firstname" type="text" class="form-control"
+                                    i18n-placeholder="@@labelNombreUsuario" placeholder="Nombre y apellidos" autocomplete="off" required>
+                                </div>
+                            </div>
+                            <div class="col-1"></div>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <div class="row">
+                            <div class="col-2">
+                                <label i18n="@@labelUsuario">Usuario</label>
+                            </div>
+                            <div class="col">
+                                <div class="ui-inputgroup">
+                                    <input pInputText [ngModel]="user.name" name="name" type="text" class="form-control"
+                                    i18n-placeholder="@@labelNombreUsuario" placeholder="Nombre de usuario" autocomplete="off" required>
+                                </div>
+                            </div>
+                            <div class="col-1"></div>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <div class="row">
+                            <div class="col-2">
+                                <label i18n="@@labelUsuarioEmail">Correo de usuario</label>
+                            </div>
+                            <div class="col">
+                                <div class="ui-inputgroup">
+                                    <input pInputText [ngModel]="user.email" [disabled]="user.google" name="email" type="email"
+                                    class="form-control" i18n-placeholder="@@labelUsuarioEmail" autocomplete="off"
+                                    placeholder="Correo del usuario" required>
+                                </div>
+                            </div>
+                            <div class="col-1"></div>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <div class="row">
+                            <div class="col-2">
+                                <label i18n="@@labelnewPass">Nueva Contraseña <i>(Si no quieres modificar tu contraseña actual deja el campo en blanco)</i></label>
+                            </div>
+                            <div class="col">
+                                <div class="ui-inputgroup">
+                                    <input pInputText [(ngModel)]="newPassword" class="form-control w-100" i18n-name="@@namePass"
+                                     name="password" type="password" i18n-placeholder="@@placeholderInputPassword" 
+                                     placeholder="Contraseña" autocomplete="new-password" autocomplete="off" />
+                                </div>
+                            </div>
+                            <div class="col-1"></div>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <div class="row">
+                            <div class="col-2">
+                                <label i18n="@@labelRepeatPass">Repite la nueva contraseña </label>
+                            </div>
+                            <div class="col">
+                                <div class="ui-inputgroup">
+                                    <input pInputText [(ngModel)]="newPasswordCheck" class="form-control w-100" 
+                                    i18n-name="@@nameNewPass"  name="newPassword" type="password" 
+                                    i18n-placeholder="@@newPassPlaceholderProfile" 
+                                    placeholder="Repite la contraseña" autocomplete="new-password" autocomplete="off"/>
+                                </div>
+                            </div>
+                            <div class="col-1"></div>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col">
+                            <button type="submit" class="btn btn-info btn-block" style="background-color: #474A59 !important;">
+                                <span i18n="@@guardarBtn">Guardar</span>
+                            </button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
