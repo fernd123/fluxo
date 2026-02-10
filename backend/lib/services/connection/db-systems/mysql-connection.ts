@@ -21,6 +21,7 @@ export class MysqlConnection extends AbstractConnection {
         try {
             return new Promise((resolve, reject) => {
                 this.client = createConnection(this.config);
+                console.log(this.config)
                 console.log('\x1b[32m%s\x1b[0m', 'Connecting to MySQL database...\n');
                 this.client.connect((err: MysqlError, connection: SqlConnection) => {
                     if (err) {
