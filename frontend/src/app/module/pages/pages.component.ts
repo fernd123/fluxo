@@ -11,7 +11,6 @@ declare function init_plugins();
 export class PagesComponent implements OnInit {
 
     backgroundColor : string;
-    widthCalculated: string = '89vw';
 
     constructor(private settingSerive: SettingsService, private styleProviderService : StyleProviderService) {
 

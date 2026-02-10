@@ -1,39 +1,41 @@
-<header class="fluxo-topbar">
-  <div class="left">
-    <img src="assets/images/fluxo_menu.png" class="logo" routerLink="/home">
-  </div>
-
-  <nav class="center">
-    <div class="dropdown">
-      <a routerLink="/home" routerLinkActive="active">Dashboards</a>
+<div>
+  <header class="fluxo-topbar">
+    <div class="left">
+      <img src="assets/images/fluxo-menu.png" class="logo" routerLink="/home">
     </div>
-    
-    <div class="dropdown">
-      <button (click)="toggleData($event)">Origen de datos ▾</button>
-      <div class="menu" *ngIf="showData">
-        <a routerLink="/data-source">Nuevo Origen</a>
-        <a *ngFor="let d of dataSourceMenu" (click)="goToDataSource(d)">{{d.model_name}}</a>
+
+    <nav class="center">
+      <div class="dropdown">
+        <button routerLink="/home" routerLinkActive="active">Dashboards</button>
       </div>
-    </div>
-
-    <div class="dropdown">
-      <button (click)="toggleConfig($event)">Configuración ▾</button>
-      <div class="menu" *ngIf="showConfig">
-        <a routerLink="/users-management">Usuarios</a>
-        <a routerLink="/groups-management">Roles</a>
-        <a routerLink="/models-management">Modelos</a>
-        <a routerLink="/mail-management">Email</a>
+      
+      <div class="dropdown">
+        <button (click)="toggleData($event)">Origen de datos ▾</button>
+        <div class="menu" *ngIf="showData">
+          <a routerLink="/data-source">Nuevo Origen</a>
+          <a *ngFor="let d of dataSourceMenu" (click)="goToDataSource(d)">{{d.model_name}}</a>
+          
+        </div>
       </div>
+
+      <div class="dropdown">
+        <button (click)="toggleConfig($event)">Configuración ▾</button>
+        <div class="menu" *ngIf="showConfig">
+          <a routerLink="/users-management">Usuarios</a>
+          <a routerLink="/groups-management">Roles</a>
+          <!--<a routerLink="/models-management">Modelos</a>-->
+          <a routerLink="/mail-management">Email</a>
+        </div>
+      </div>
+    </nav>
+
+    <div class="right">
+      <div class="profile" (click)="toggleProfile($event)">F</div>
     </div>
-  </nav>
 
-   <div class="right">
-    <a class="cta" routerLink="/new-dashboard">+ Nuevo Cuadro</a>
-    <div class="profile" (click)="toggleProfile($event)">F</div>
-  </div>
-
-  <div class="profile-menu" *ngIf="showProfile">
-    <a routerLink="/users-management">Mi perfil</a>
-    <a (click)="logout()">Salir</a>
-  </div>
-</header>
+    <div class="profile-menu" *ngIf="showProfile">
+      <a routerLink="/users-management">Mi perfil</a>
+      <a (click)="logout()">Salir</a>
+    </div>
+  </header>
+</div>

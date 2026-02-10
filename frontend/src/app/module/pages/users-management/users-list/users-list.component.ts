@@ -137,4 +137,36 @@ export class UsersLlistaComponent implements OnInit {
 
         this.userFitxa = undefined;
     }
+
+    getInitials(user: User): string {
+        const name = (user && (user.firstname || user.name)) ? (user.firstname || user.name).toString().trim() : '';
+        if (!name) { return ''; }
+        const letters = name.split('');
+        return (letters[0] ? letters[0] : '') + (letters[1] ? letters[1] : '');
+    }
+
+    private avatarColors: string[] = ['#4CAF50', '#2196F3', '#FF9800', '#9C27B0', '#F44336', '#00BCD4', '#3F51B5', '#607D8B'];
+
+    getAvatarStyle(user: User): any {
+        const initials = this.getInitials(user) || '';
+        const key = (initials || user && (user.firstname || user.name) || '').toString();
+        let hash = 0;
+        for (let i = 0; i < key.length; i++) {
+            hash = key.charCodeAt(i) + ((hash << 5) - hash);
+            hash = hash & hash;
+        }
+        const color = this.avatarColors[Math.abs(hash) % this.avatarColors.length];
+        return {
+            'background-color': color,
+            'width': '100px',
+            'height': '100px',
+            'border-radius': '8px',
+            'display': 'inline-flex',
+            'align-items': 'center',
+            'justify-content': 'center',
+            'font-size': '32px',
+            'color': '#ffffff',
+            'font-weight': '600'
+        };
+    }
 }

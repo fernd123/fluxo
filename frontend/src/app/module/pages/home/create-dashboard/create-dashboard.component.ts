@@ -83,7 +83,7 @@ export class CreateDashboardComponent extends FluxoDialogAbstract {
 
         /*if (this.controller?.params?.dataSources == undefined) {
             this.sidebarService.getDataSources().subscribe((res: any) => {
-                debugger;
+                
                 this.dss = res.ds;
                 this.dss.sort((a, b) => {
                     let va = a.model_name.toLowerCase();

@@ -559,6 +559,7 @@ export class DataSourceService extends ApiService implements OnDestroy {
     }
 
     testStoredConnection(connection, id): Observable<any> {
+        console.log(connection)
         return this.getParams(`${this.globalDSRoute}/check-connection/${id}`, connection);
     }
 

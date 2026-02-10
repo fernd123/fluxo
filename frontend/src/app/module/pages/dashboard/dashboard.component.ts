@@ -102,6 +102,7 @@ export class DashboardComponent implements OnInit, AfterViewInit, OnDestroy {
 
     public sharedURL: string;
 
+
     // Global filters vars
     public filtersList: Array<any> = [];
     public refreshTime: number = null;
@@ -114,6 +115,44 @@ export class DashboardComponent implements OnInit, AfterViewInit, OnDestroy {
     public newTag = $localize`:@@newTag:Nueva etiqueta`;
     public Seconds_to_refresh = $localize`:@@seconds_to_refresh:Intervalo de recarga`;
     public canIeditTooltip = $localize`:@@canIeditTooltip:Si esta opción está seleccionada sólo el propietario del informe y los administradores podrán guardar los cambios`;
+// AUTO REFRESH
+
+
+// VISIBILIDAD (ya lo tienes en el form)
+visibleTypes2 = [
+  { label: 'Privado', value: 'private', command: () => this.saveDashboard()  },
+  { label: 'Público', value: 'public', command: () => this.saveDashboard() },
+  { label: 'Compartido', value: 'shared', command: () => this.saveDashboard() }
+];
+
+// MENÚS DEL TOOLBAR
+fileItems = [
+  { label: 'Guardar', icon: 'pi pi-save', command: () => this.saveDashboard() },
+  { label: 'Guardar como', icon: 'pi pi-save', command: () => this.saveAs() },
+  { separator: true },
+  { label: 'Exportar PDF', icon: 'pi pi-file-pdf', command: () => this.exportAsPDF() },
+  { label: 'Exportar Imagen', icon: 'pi pi-image', command: () => this.exportAsJPEG() },
+  { label: 'Enviar Email', icon: 'pi pi-envelope', command: () => this.openMailConfig() },
+  { label: 'Copiar URL', icon: 'pi pi-link', command: () => this.copyURL() }
+];
+
+insertItems = [
+  { label: 'Nuevo Panel', icon: 'pi pi-table', command: () => this.onAddWidget() },
+  { label: 'Nuevo Filtro', icon: 'pi pi-filter', command: () => this.addGlobalFilter() }
+];
+
+designItems = [
+  { label: 'Editar Estilos', icon: 'pi pi-palette', command: () => this.editStyles() }
+];
+
+refreshItems = [
+  { label: 'Recargar Informe', icon: 'pi pi-refresh', command: () => this.onResetWidgets() }
+];
+
+visibilityItems = [
+  { label: 'Edición Privada', icon: 'pi pi-lock' }
+];
+
 
 
     constructor(

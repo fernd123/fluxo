@@ -34,10 +34,10 @@ export class DsConfigWrapperComponent implements OnInit {
     { name: 'Postgres', value: 'postgres' },
     { name: 'Sql Server', value: 'sqlserver' },
     { name: 'MySQL', value: 'mysql' },
-    { name: 'Vertica', value: 'vertica' },
+    /*{ name: 'Vertica', value: 'vertica' },
     { name: 'Oracle', value: 'oracle' },
     { name: 'BigQuery', value: 'bigquery' },
-    { name: 'SnowFlake', value: 'snowflake' },
+    { name: 'SnowFlake', value: 'snowflake' },*/
     { name: 'jsonWebService', value: 'jsonwebservice' },
     { name: 'Influx', value: 'influx' },
   ];

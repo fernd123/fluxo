@@ -331,34 +331,7 @@
                                     </ul>
                                 </ng-template>
                             </p-accordionTab>
-                            <p-accordionTab i18n-header="@@linkFilters"
-                                header="Vincular consulta con los filtros del panel">
-                                <ng-template pTemplate="content">
-                                    <p i18n="@@indicaciones5"> Puedes vincular los filtros del informe con la consulta
-                                    </p>
-                                    <ul>
-                                        <li i18n="@@indicaciones6"> Para hacerlo sólo tienes que añadir:
-                                            <span style="color:rgb(0, 62, 119); font-weight: bold"> AND
-                                                {{' ${alias_tabla.columna_filtrada} '}}
-                                            </span> en la cláusula 'WHERE' de la consulta donde quieras inyectar el
-                                            filtro
-                                        </li>
-                                        <li i18n="@@indicaciones7"> Si no has añadido ningúna cláusula WHERE, añádela a
-                                            la
-                                            consulta y haz los joins necesarios,
-                                            junto con el filtro en el formato
-                                            <span style="color:rgb(0, 62, 119); font-weight: bold">
-                                                {{' ${alias_tabla.columna_filtrada} '}} </span>
-                                        </li>
-                                        <li i18n="@@indicaciones8">Si la tabla por la que filtramos no está en la
-                                            consulta,
-                                            recuerda que debes
-                                            añadir las cláusulas JOIN necesarias
-                                            para poder vicular la tabla del filtro con tu consulta
-                                        </li>
-                                    </ul>
-                                </ng-template>
-                            </p-accordionTab>
+                          
                             <p-accordionTab i18n-header="@@examples" header="Ejemplos">
                                 <ng-template pTemplate="content">
                                     <p i18n="@@indicaciones9">Consulta simple</p>

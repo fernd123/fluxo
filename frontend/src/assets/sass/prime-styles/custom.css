@@ -3563,6 +3563,7 @@ p-togglebutton.ng-dirty.ng-invalid > .p-togglebutton.p-button {
 
 .p-dialog-mask.p-component-overlay {
   background-color: rgba(0, 0, 0, 0.4);
+  margin-top: 7rem;
 }
 
 .p-overlaypanel {
@@ -4761,6 +4762,7 @@ p-togglebutton.ng-dirty.ng-invalid > .p-togglebutton.p-button {
 
 .p-toast {
   opacity: 0.9;
+  margin-top: 8rem;
 }
 .p-toast .p-toast-message {
   margin: 0 0 1rem 0;

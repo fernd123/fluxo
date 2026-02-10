@@ -1,8 +1,8 @@
 import { GroupService } from './../../../services/api/group.service';
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, AfterViewInit } from '@angular/core';
 import { Router } from '@angular/router';
 import { AlertService, DashboardService, SidebarService, StyleProviderService, SidebarUploadService } from '@fluxo/services/service.index';
-import { FluxoDialogController, FluxoDialogCloseEvent, FluxoDialog } from '@fluxo/shared/components/shared-components.index';
+import { FluxoDialogController, FluxoDialogCloseEvent } from '@fluxo/shared/components/shared-components.index';
 import { IGroup } from '@fluxo/services/api/group.service';
 import Swal from 'sweetalert2';
 import * as _ from 'lodash';
@@ -59,7 +59,6 @@ export class HomeComponent implements OnInit {
         if (window.innerWidth < 1000) {
             this.toLitle = true;
         }
-
     }
 
     public ngOnInit() {
@@ -70,39 +69,20 @@ export class HomeComponent implements OnInit {
         });
     }
 
-    public ngAfterViewInit() {
-        // Para darle apariencia de botón, modificamos el título
-        /*let title = document.getElementById("home_new_dashboard");
-        title.style.color = "white";
-        title.parentElement.parentElement.style.boxShadow = "8px 5px 3px #242a33";
-        title.parentElement.parentElement.style.background = "#c3c7cc";*/
-        var ball = anime({
-            targets: '.right-side-toggle-no-rotate',
-            translateY: '10vh',
-            duration: 500,
-            loop: true,
-            direction: 'alternate',
-            easing: 'easeInCubic',
-            autoplay: false
-        });
-        ball.play();
-    }
-
     private init() {
-
         this.initDatasources();
         this.initDashboards();
     }
 
-    private setIsObserver = async () => {
+    private setIsObserver(): void {
         this.groupService.getGroupsByUser().subscribe(
             res => {
                 const user = sessionStorage.getItem('user');
                 const userID = JSON.parse(user)._id;
                 this.grups = res;
-                this.isObserver = this.grups.filter(group => group.name === 'RO' && group.users.includes(userID)).length !== 0
+                this.isObserver = this.grups.filter(group => group.name === 'RO' && group.users.includes(userID)).length !== 0;
             },
-            (err) => this.alertService.addError(err)
+            err => this.alertService.addError(err)
         );
     }
 
@@ -166,39 +146,32 @@ export class HomeComponent implements OnInit {
         });
     }
 
-    public setFavoriteDashboard(event: Event, dashboard: any, type: string, index: number) {
+    public setFavoriteDashboard(event: Event, dashboard: any, type: string, index: number): void {
         event.stopPropagation();
-        let favoriteV = this.visibleDashboards[type][index].config.favorite;
-        if (favoriteV === undefined) this.visibleDashboards[type][index].config.true;
-        const body = { favorite: favoriteV === undefined ? true : !favoriteV };
+        const currentFavorite = this.visibleDashboards[type]?.[index]?.config?.favorite ?? false;
+        const body = { favorite: !currentFavorite };
         this.dashboardService.setFavorite(dashboard._id, body).subscribe(
-            (res: any) => {
-                this.visibleDashboards[type][index].config.favorite = body.favorite;
-                // Hay que moverlo o quitarlo de favoritos
-                let foundInFavs = false;
-                this.visibleDashboards["favorites"].forEach((elem, index) => {
-                    if (elem.config.title == dashboard.config.title) {
-                        this.visibleDashboards["favorites"].splice(index, 1);
-                        foundInFavs = true;
-                        // Hago esta pirula porque los nombres son diferentes... arreglarlo. lo hizo el del codigo original
-                        if (dashboard.config.visible == 'private') {
-                            this.visibleDashboards['privats'][index].config.favorite = body.favorite;
-                        } else {
-                            this.visibleDashboards[dashboard.config.visible][index].config.favorite = body.favorite;
-                        }
-                        // Si lo desmarcamos desde favoritos, hay que desmarcarlo de su grupo
-                    }
-                });
-
-
-                if (!foundInFavs) {
-                    this.visibleDashboards["favorites"].unshift(dashboard);
+            () => {
+                if (this.visibleDashboards[type]?.[index]) {
+                    this.visibleDashboards[type][index].config.favorite = body.favorite;
                 }
+
+                const favIndex = this.visibleDashboards.favorites.findIndex((d: any) => d._id === dashboard._id);
+                if (body.favorite) {
+                    if (favIndex === -1) this.visibleDashboards.favorites.unshift(dashboard);
+                } else {
+                    if (favIndex !== -1) this.visibleDashboards.favorites.splice(favIndex, 1);
+                }
+
+                const visibilityList = this.visibleDashboards[dashboard.config.visible] || this.visibleDashboards[type];
+                if (visibilityList) {
+                    const idx = visibilityList.findIndex((d: any) => d._id === dashboard._id);
+                    if (idx !== -1) visibilityList[idx].config.favorite = body.favorite;
+                }
+
                 this.alertService.addSuccess($localize`:@@dahsboardSaved:Informe guardado correctamente`);
             },
-            err => {
-                this.alertService.addError(err);
-            }
+            err => this.alertService.addError(err)
         );
     }
 
@@ -263,34 +236,39 @@ export class HomeComponent implements OnInit {
         }
     }
 
-    public setPanelStyle(dashboard: any) {
-        let backgroundColor = dashboard?.config?.styles?.backgroundColor;
-        let color = dashboard?.config?.styles?.filters?.fontColor;
-
-        let styles = { "background-color": backgroundColor === '#fff' ? 'white' : backgroundColor, "color": color };
-
-        return styles;
-    }
-
-    public getStarClass(type, index: number) {
-        let favoriteV = this.visibleDashboards[type][index].config.favorite;
-        return favoriteV === undefined || !favoriteV ? 'fa fa-star-o' : 'fa fa-star';
-    }
-
-    public searchDashboard(value: string) {
-        value = value.toLowerCase();
+    public searchDashboard(value: string): void {
+        value = (value || '').toLowerCase();
         this.showNoResults = false;
-        if (value === "") this.visibleDashboards = _.cloneDeep(this.dashboards);
-        else {
-            this.visibleDashboards.publics = this.dashboards.publics.filter(db => db?.title?.toLowerCase().includes(value));
-            this.visibleDashboards.shared = this.dashboards.shared.filter(db => db?.config?.title.toLowerCase().includes(value));
-            this.visibleDashboards.grups = this.dashboards.grups.filter(db => db?.config?.title.toLowerCase().includes(value));
-            this.visibleDashboards.privats = this.dashboards.privats.filter(db => db?.config?.title.toLowerCase().includes(value));
-            this.visibleDashboards.favorites = this.dashboards.favorites.filter(db => db?.config?.title.toLowerCase().includes(value));
+        if (value === '') {
+            this.visibleDashboards = _.cloneDeep(this.dashboards);
+            return;
+        }
 
-            if (this.visibleDashboards.publics.length == 0 && this.visibleDashboards.shared.length == 0 && this.visibleDashboards.grups.length == 0 && this.visibleDashboards.privats.length == 0) {
-                this.showNoResults = true;
-            }
+        this.visibleDashboards.publics = this.dashboards.publics.filter(db => db?.config?.title?.toLowerCase().includes(value));
+        this.visibleDashboards.shared = this.dashboards.shared.filter(db => db?.config?.title?.toLowerCase().includes(value));
+        this.visibleDashboards.grups = this.dashboards.grups.filter(db => db?.config?.title?.toLowerCase().includes(value));
+        this.visibleDashboards.privats = this.dashboards.privats.filter(db => db?.config?.title?.toLowerCase().includes(value));
+        this.visibleDashboards.favorites = this.dashboards.favorites.filter(db => db?.config?.title?.toLowerCase().includes(value));
+
+        if (
+    this.visibleDashboards.publics.length === 0 &&
+            this.visibleDashboards.shared.length === 0 &&
+            this.visibleDashboards.grups.length === 0 &&
+            this.visibleDashboards.privats.length === 0 &&
+            this.visibleDashboards.favorites.length === 0
+        ) {
+            this.showNoResults = true;
         }
     }
+
+    get allDashboards(): any[] {
+        return [
+            ...this.visibleDashboards.publics,
+            ...this.visibleDashboards.shared,
+            ...this.visibleDashboards.grups,
+            ...this.visibleDashboards.privats,
+            ...this.visibleDashboards.favorites
+        ];
+}
+
 }

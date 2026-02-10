@@ -157,27 +157,6 @@ export const PanelOptions = {
       }
     });
   },
-  linkPanel:(panelComponent: FluxoBlankPanelComponent) => {
-    return new FluxoContextMenuItem({
-      label:$localize`:@@panelOptions5:Vincular con otro informe`,
-      icon:"fa fa-external-link",
-      command: () => {
-        panelComponent.contextMenu.hideContextMenu();
-        panelComponent.linkDashboardController = new FluxoDialogController({
-          params:{
-            query : panelComponent.currentQuery,
-            datasource : panelComponent.inject.dataSource._id,
-            charttype : panelComponent.panelChart.props.chartType,
-            modeSQL : panelComponent.panel.content.query.query.modeSQL,
-            noSql: panelComponent.panel.content.query.query.noSql,
-            dashboard_id : panelComponent.inject.dashboard_id,
-            linkedDashboard : panelComponent.panel.linkedDashboardProps
-          },
-          close : (event, response) => panelComponent.onCloseLinkDashboardProperties(event, response)
-        })
-      }
-    })
-  },
   exportExcel: (panelComponent: FluxoBlankPanelComponent) => {
     return new FluxoContextMenuItem({
       label: $localize`:@@panelOptions3:Exportar a Excel`,
@@ -228,8 +207,6 @@ export const PanelOptions = {
     if(editmode) menu.push(PanelOptions.editQuery(panelComponent));
 
     menu.push(PanelOptions.editChart(panelComponent));
-
-    if(editmode && ![ "crosstable", "kpi"].includes(type) ) menu.push(PanelOptions.linkPanel(panelComponent));
     
     menu.push(PanelOptions.exportExcel(panelComponent));
 

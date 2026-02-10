@@ -66,10 +66,6 @@ export class LoginComponent implements OnInit {
     }
 
     public login(form: NgForm) {
-        // form.form.value.email = 'ximo@tikblue.com';
-        // form.form.value.password = 'vyg989A44,';
-        // form.form.controls['email'].setErrors({'incorrect':true})
-        // form.form.controls['password'].setErrors({'incorrect':true})
         if (form.invalid) {
             return;
         } else {

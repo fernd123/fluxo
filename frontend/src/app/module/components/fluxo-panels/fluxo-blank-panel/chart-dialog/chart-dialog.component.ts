@@ -133,7 +133,7 @@ export class ChartDialogComponent extends FluxoDialogAbstract  {
 
     // 
     handleInputColor(event) {
-        debugger;
+        
         if (this.chart.chartDataset) {
             const newDatasets = [];
             const dataset = this.chart.chartDataset;
@@ -214,7 +214,7 @@ export class ChartDialogComponent extends FluxoDialogAbstract  {
     }
 
     hex2rgb(hex, opacity = 100): string {
-        debugger;
+        
         hex = hex.replace('#', '');
         const r = parseInt(hex.substring(0, 2), 16);
         const g = parseInt(hex.substring(2, 4), 16);

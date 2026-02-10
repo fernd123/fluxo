@@ -12,6 +12,7 @@ app-dashboard {
     flex: 1 0px !important;
     display: flex !important;
     flex-direction: column !important;
+    margin-top:5rem;
 }
 
 #copy-link {
@@ -160,7 +161,7 @@ app-dashboard {
 
 .tab-view{
     overflow-y: auto;
-    max-height: 90vh;
+    /*max-height: 90vh;*/
 }
 
 .fluxoWarning:hover {
@@ -238,3 +239,49 @@ display:table;
     display:table-cell;
     vertical-align:middle;
   }
+
+  .fluxo-toolbar {
+  .p-button-sm {
+    font-size: 0.85rem;
+    padding: 0.4rem 0.8rem;
+  }
+
+  .auto-refresh {
+    display: flex;
+    align-items: center;
+    font-size: 0.85rem;
+    margin-left: 1rem;
+  }
+}
+
+.fluxo-toolbar { position: fixed; top: 64px; /* altura del header */ left: 0; right: 0; z-index: 9998; background: #ffffff; border-bottom: 1px solid #e2e8f0; padding: 6px 20px; }
+
+.fluxo-toolbar .p-button-text {
+  padding: 6px 10px;
+  font-size: 0.9rem;
+  color: #334155;
+}
+
+.fluxo-toolbar .p-button-text:hover {
+  background: #f1f5f9;
+  border-radius: 6px;
+}
+
+
+.refresh-panel {
+  padding: 10px 14px;
+  width: 230px;
+}
+
+.refresh-item {
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+  padding: 6px 4px;
+  border-radius: 6px;
+}
+
+.refresh-item:hover {
+  background: #f1f5f9;
+}
+

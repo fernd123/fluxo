@@ -11,7 +11,7 @@ export class LoginGuardGuard implements CanActivate {
         public router: Router) { }
 
     canActivate(route: ActivatedRouteSnapshot, state: RouterStateSnapshot) {
-        debugger;
+        
         if (this.userService.isLogged()) {
             return true;
         } else {

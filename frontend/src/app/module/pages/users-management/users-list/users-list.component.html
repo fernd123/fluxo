@@ -43,9 +43,8 @@
                                 </span>
                                 <div (click)="clickUserCard(user)">
                                     <div class="text-center">
-                                        <img *ngIf="!imageTemp" [src]="user.img | image" class="w-130" style="height: 100px;">
-                                        <img *ngIf="imageTemp" [src]="imageTemp" class="w-130" style="height: 100px;">
-                                    </div>                                    
+                                        <div [ngStyle]="getAvatarStyle(user)">{{ getInitials(user) }}</div>
+                                    </div>
                                     <br>
                                     <div class="text-center">
                                         <h3>
